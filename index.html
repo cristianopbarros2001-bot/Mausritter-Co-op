@@ -1,0 +1,3510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mausritter Co-op • Ficha Multiplayer, Bestiário & Oráculo VrzzN</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS para conexão P2P Multiplayer (WebRTC) sem servidor próprio -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Google Fonts para estética Zine Medieval / Artesanal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Padrão 1: Rosa Flor-de-Cerejeira (Default - Modo Claro) */
+      --bg-paper: #fdf8f5;
+      --bg-card: #fffdfc;
+      --bg-sub: #fdf8f5;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-accent-soft: #fce8ee;
+      --bg-accent-mid: #f7cad8;
+      --accent-strong: #c95d7e;
+      --accent-dark: #8c3450;
+      --ink-main: #2b2320;
+      --ink-muted: #685b56;
+      --border-ink: #382e2b;
+      --shadow-ink: rgba(56, 46, 43, 0.16);
+      --dot-pattern: rgba(56, 46, 43, 0.045);
+    }
+
+    /* Dark Mode Aconchegante (Carvão / Ardósia Artesanal) */
+    [data-dark="true"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-header: rgba(30, 28, 24, 0.94);
+      --ink-main: #f3efe6;
+      --ink-muted: #b8b0a2;
+      --border-ink: #575049;
+      --shadow-ink: rgba(0, 0, 0, 0.45);
+      --dot-pattern: rgba(243, 239, 230, 0.04);
+      --bg-accent-soft: #3a262d;
+      --bg-accent-mid: #54333f;
+      --accent-strong: #d97291;
+      --accent-dark: #f7b8cb;
+    }
+
+    [data-theme="sage"] {
+      --bg-paper: #f7faf6;
+      --bg-card: #fcfffb;
+      --bg-sub: #f4f8f3;
+      --bg-accent-soft: #e6f2e4;
+      --bg-accent-mid: #c4dec0;
+      --accent-strong: #588c56;
+      --accent-dark: #335c32;
+    }
+    [data-dark="true"][data-theme="sage"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #253625;
+      --bg-accent-mid: #355235;
+      --accent-strong: #72b370;
+      --accent-dark: #b9e6b7;
+    }
+
+    [data-theme="sky"] {
+      --bg-paper: #f5f9fc;
+      --bg-card: #fbfdff;
+      --bg-sub: #f2f7fb;
+      --bg-accent-soft: #e3f0fa;
+      --bg-accent-mid: #bddaf2;
+      --accent-strong: #4a86b8;
+      --accent-dark: #28567d;
+    }
+    [data-dark="true"][data-theme="sky"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #223342;
+      --bg-accent-mid: #314b63;
+      --accent-strong: #6ba8db;
+      --accent-dark: #b5dbfa;
+    }
+
+    [data-theme="lavender"] {
+      --bg-paper: #f9f6fc;
+      --bg-card: #fdfbff;
+      --bg-sub: #f6f2fa;
+      --bg-accent-soft: #eee6fa;
+      --bg-accent-mid: #d5c4f0;
+      --accent-strong: #7e5eb5;
+      --accent-dark: #4f357d;
+    }
+    [data-dark="true"][data-theme="lavender"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #2f2640;
+      --bg-accent-mid: #45375e;
+      --accent-strong: #9d7ed4;
+      --accent-dark: #d7c4f7;
+    }
+
+    [data-theme="honey"] {
+      --bg-paper: #fcf9f2;
+      --bg-card: #fffefb;
+      --bg-sub: #f9f5eb;
+      --bg-accent-soft: #faeed7;
+      --bg-accent-mid: #f0d5a3;
+      --accent-strong: #c4842d;
+      --accent-dark: #825212;
+    }
+    [data-dark="true"][data-theme="honey"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #3b2f1d;
+      --bg-accent-mid: #574429;
+      --accent-strong: #dba04b;
+      --accent-dark: #f7d7a3;
+    }
+
+    [data-theme="mint"] {
+      --bg-paper: #f3fbf9;
+      --bg-card: #fafffe;
+      --bg-sub: #eff8f6;
+      --bg-accent-soft: #dcf5f0;
+      --bg-accent-mid: #aee6dc;
+      --accent-strong: #329486;
+      --accent-dark: #1d5e55;
+    }
+    [data-dark="true"][data-theme="mint"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #1d3834;
+      --bg-accent-mid: #2a524c;
+      --accent-strong: #5bc4b5;
+      --accent-dark: #b3f0e7;
+    }
+
+    [data-theme="sunflower"] {
+      --bg-paper: #fcfbf2;
+      --bg-card: #fffefa;
+      --bg-sub: #f9f7ea;
+      --bg-accent-soft: #faf3cf;
+      --bg-accent-mid: #f0e097;
+      --accent-strong: #b09325;
+      --accent-dark: #6e590e;
+    }
+    [data-dark="true"][data-theme="sunflower"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #38331c;
+      --bg-accent-mid: #524b26;
+      --accent-strong: #d9be48;
+      --accent-dark: #f7e9a3;
+    }
+
+    [data-theme="terracotta"] {
+      --bg-paper: #fcf7f5;
+      --bg-card: #fffcfb;
+      --bg-sub: #f9f2ef;
+      --bg-accent-soft: #f7e3dc;
+      --bg-accent-mid: #ebc1b3;
+      --accent-strong: #bd664b;
+      --accent-dark: #7a3b27;
+    }
+    [data-dark="true"][data-theme="terracotta"] {
+      --bg-paper: #1c1b18;
+      --bg-card: #262420;
+      --bg-sub: #1f1d1a;
+      --bg-accent-soft: #3b2620;
+      --bg-accent-mid: #57372e;
+      --accent-strong: #de8468;
+      --accent-dark: #f7c2b2;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: 'Crimson Pro', Georgia, serif;
+      background-image:
+        radial-gradient(var(--dot-pattern) 1px, transparent 0),
+        radial-gradient(var(--dot-pattern) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-zine { font-family: 'Cinzel Decorative', serif; letter-spacing: 0.02em; }
+    .font-hand { font-family: 'Patrick Hand', cursive; }
+    .font-mono-dice { font-family: 'JetBrains Mono', monospace; }
+
+    .zine-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-ink);
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+      border-radius: 10px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .zine-sub { background-color: var(--bg-sub); color: var(--ink-main); }
+    .zine-header { background-color: var(--bg-header); border-bottom: 2px solid var(--border-ink); }
+    .zine-border { border-color: var(--border-ink); }
+    .zine-muted { color: var(--ink-muted); }
+
+    .zine-card-slot {
+      background-color: var(--bg-sub);
+      border: 2px dashed var(--border-ink);
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .zine-card-slot.filled {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-ink);
+      box-shadow: 2px 2px 0px var(--shadow-ink);
+    }
+
+    .zine-card-slot.condition {
+      background-color: #fff1f0;
+      border: 2px solid #b83b3b;
+      color: #450a0a;
+    }
+    [data-dark="true"] .zine-card-slot.condition {
+      background-color: #3d1d1d;
+      border: 2px solid #e06c6c;
+      color: #ffd6d6;
+    }
+
+    .zine-btn {
+      border: 2px solid var(--border-ink);
+      box-shadow: 2px 2px 0px var(--border-ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      border-radius: 8px;
+    }
+    .zine-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px var(--border-ink); }
+    .zine-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--border-ink); }
+
+    .accent-soft { background-color: var(--bg-accent-soft); }
+    .accent-mid { background-color: var(--bg-accent-mid); }
+    .accent-strong { background-color: var(--accent-strong); color: #ffffff; }
+    .text-accent-dark { color: var(--accent-dark); }
+
+    .usage-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid var(--border-ink);
+      display: inline-block;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .usage-dot.used {
+      background-color: var(--accent-strong);
+      background-image: linear-gradient(45deg, transparent 40%, #fff 45%, #fff 55%, transparent 60%);
+    }
+
+    details.zine-rule > summary { list-style: none; cursor: pointer; }
+    details.zine-rule > summary::-webkit-details-marker { display: none; }
+    details.zine-rule[open] > summary .rule-chevron { transform: rotate(90deg); }
+    .rule-chevron { display: inline-block; transition: transform 0.15s ease; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 120, 112, 0.35); border-radius: 9999px; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-anim { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300/40">
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- CABEÇALHO & SALA MULTIPLAYER P2P -->
+  <header class="zine-header backdrop-blur-sm sticky top-0 z-30 px-3 py-2.5 shadow-sm">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo & Identidade -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl accent-soft border-2 zine-border flex items-center justify-center shadow-[2px_2px_0_var(--border-ink)]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7" cy="7" r="3.5" />
+            <circle cx="17" cy="7" r="3.5" />
+            <path d="M5.5 10.5C4.5 13 6 18 12 19c6-1 7.5-6 6.5-8.5" />
+            <circle cx="9.5" cy="13" r="0.8" fill="currentColor" />
+            <circle cx="14.5" cy="13" r="0.8" fill="currentColor" />
+            <path d="M11 16.5l1 1 1-1" />
+            <path d="M3 14.5h3M18 14.5h3M3.5 16.5l2.5-.5M20.5 16.5l-2.5-.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-zine text-lg sm:text-xl font-black tracking-tight leading-none">MAUSRITTER</h1>
+            <span class="text-[11px] font-mono-dice font-bold px-2 py-0.5 rounded-full accent-mid border zine-border">CO-OP • BESTIÁRIO • VRZZN</span>
+          </div>
+          <p class="text-xs zine-muted hidden sm:block">Ficha, Combate Sincronizado com Alvos & Oráculo na Mesa</p>
+        </div>
+      </div>
+
+      <!-- Seletor de Jogador, 8 Padrões Pastéis, Dark Mode e Sala P2P -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center zine-sub border-2 zine-border rounded-lg px-2 py-1">
+          <span class="text-xs font-bold zine-muted mr-1.5">Jogador:</span>
+          <input id="player-name-input" type="text" maxlength="18" placeholder="Seu nome..." class="bg-transparent text-sm font-bold w-24 sm:w-28 focus:outline-none" />
+        </div>
+
+        <!-- 8 Padrões de Cores Pastéis -->
+        <div class="flex items-center gap-1.5 zine-sub border-2 zine-border rounded-lg px-2 py-1" title="Escolha sua cor única na mesa (8 opções)">
+          <button onclick="setTheme('rose')" data-theme-btn="rose" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#f3b5c4] hover:scale-110 transition cursor-pointer" title="1. Rosa Cerejeira"></button>
+          <button onclick="setTheme('sage')" data-theme-btn="sage" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#b3d9b8] hover:scale-110 transition cursor-pointer" title="2. Verde Musgo"></button>
+          <button onclick="setTheme('sky')" data-theme-btn="sky" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#a8cde8] hover:scale-110 transition cursor-pointer" title="3. Azul Aquarela"></button>
+          <button onclick="setTheme('lavender')" data-theme-btn="lavender" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#cbb8ea] hover:scale-110 transition cursor-pointer" title="4. Lavanda Suave"></button>
+          <button onclick="setTheme('honey')" data-theme-btn="honey" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#f5c898] hover:scale-110 transition cursor-pointer" title="5. Mel & Pêssego"></button>
+          <button onclick="setTheme('mint')" data-theme-btn="mint" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#9ee0d5] hover:scale-110 transition cursor-pointer" title="6. Menta Água"></button>
+          <button onclick="setTheme('sunflower')" data-theme-btn="sunflower" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#f2e090] hover:scale-110 transition cursor-pointer" title="7. Amarelo Girassol"></button>
+          <button onclick="setTheme('terracotta')" data-theme-btn="terracotta" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 zine-border bg-[#e8b09e] hover:scale-110 transition cursor-pointer" title="8. Terracota Rosado"></button>
+        </div>
+
+        <!-- Controles da Sala Multiplayer -->
+        <div id="mp-disconnected-controls" class="flex items-center gap-1.5">
+          <button onclick="createRoom()" class="zine-btn accent-strong px-2.5 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer" title="Cria a mesa e libera o Oráculo VrzzN e o Escudo do Bestiário">
+            <span>🎲 Criar Mesa</span>
+          </button>
+          <div class="flex items-center zine-sub border-2 zine-border rounded-lg overflow-hidden">
+            <input id="join-code-input" type="text" placeholder="CÓDIGO" maxlength="12" class="bg-transparent text-xs font-mono-dice font-bold uppercase px-2 py-1 w-20 focus:outline-none" />
+            <button onclick="joinRoom()" class="accent-soft hover:accent-mid border-l-2 zine-border px-2 py-1 text-xs font-bold cursor-pointer">Entrar</button>
+          </div>
+        </div>
+
+        <div id="mp-connected-controls" class="hidden items-center gap-1.5 accent-soft border-2 zine-border rounded-lg px-2.5 py-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="role-badge" class="text-[10px] font-mono-dice font-bold uppercase px-1.5 py-0.5 rounded accent-strong">MJ</span>
+          <span id="room-code-display" class="font-mono-dice text-xs font-bold select-all">---</span>
+          <button onclick="copyRoomCode()" class="text-xs underline font-bold text-accent-dark ml-1 cursor-pointer" title="Copiar código">Copiar</button>
+          <button onclick="leaveRoom()" class="ml-1.5 text-xs font-bold text-rose-500 hover:text-rose-400 cursor-pointer" title="Sair da sala">✕</button>
+        </div>
+
+        <!-- Botão Dark Mode, Som & Guia -->
+        <div class="flex items-center gap-1.5">
+          <button id="dark-mode-btn" onclick="toggleDarkMode()" class="zine-btn zine-sub px-2.5 py-1 text-xs font-bold cursor-pointer">🌙 Escuro</button>
+          <button id="mute-btn" onclick="toggleMute()" class="zine-btn zine-sub px-2.5 py-1 text-xs font-bold cursor-pointer">🔊</button>
+          <button onclick="toggleModal('guide-modal')" class="zine-btn accent-soft px-2.5 py-1 text-xs font-bold cursor-pointer">?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Jogadores Conectados na Mesa -->
+    <div id="players-bar" class="max-w-[1440px] mx-auto mt-2 pt-1.5 border-t border-dashed zine-border/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5" id="connected-peers-list">
+        <span class="font-bold zine-muted">Ratos na Mesa (1/6):</span>
+        <span id="local-player-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border zine-border font-bold accent-soft">
+          <span class="w-2.5 h-2.5 rounded-full accent-strong"></span>
+          <span id="local-badge-name">Você (Solo)</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportCharacterJSON()" class="text-xs font-bold underline zine-muted hover:opacity-100 cursor-pointer">💾 Salvar Ficha (JSON)</button>
+        <label class="text-xs font-bold underline zine-muted hover:opacity-100 cursor-pointer">
+          📂 Carregar
+          <input type="file" accept=".json" onchange="importCharacterJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGAÇÃO POR ABAS (APENAS MOBILE) -->
+  <nav class="lg:hidden grid grid-cols-3 border-b-2 zine-border zine-box rounded-none sticky top-[96px] z-20 text-xs font-bold">
+    <button onclick="switchMobileTab('sheet')" id="tab-btn-sheet" class="py-2.5 border-r zine-border accent-soft text-accent-dark">🐭 Ficha & Inimigos</button>
+    <button onclick="switchMobileTab('oracle')" id="tab-btn-oracle" class="py-2.5 border-r zine-border">🔮 Oráculo & Dados</button>
+    <button onclick="switchMobileTab('chat')" id="tab-btn-chat" class="py-2.5 relative">
+      💬 Chat Geral
+      <span id="mobile-unread-dot" class="hidden w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-3"></span>
+    </button>
+  </nav>
+
+  <!-- CONTEÚDO PRINCIPAL (3 COLUNAS NO DESKTOP) -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- ===================================================================== -->
+    <!-- COLUNA 1: FICHA DO RATO + BESTIÁRIO & CENA DE COMBATE (5 COLUNAS)     -->
+    <!-- ===================================================================== -->
+    <section id="col-sheet" class="lg:col-span-5 flex flex-col gap-3">
+      
+      <!-- Seletor de Visão da Coluna Esquerda: Minha Ficha vs Escudo do Bestiário (Host/Solo) -->
+      <div class="zine-box p-1.5 grid grid-cols-2 gap-1.5 text-xs font-bold">
+        <button id="left-mode-btn-mouse" onclick="switchLeftPanelMode('mouse')" class="py-1.5 px-2 rounded-lg accent-strong cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🐭 Minha Ficha & Bolsa</span>
+        </button>
+        <button id="left-mode-btn-bestiary" onclick="switchLeftPanelMode('bestiary')" class="py-1.5 px-2 rounded-lg zine-sub hover:accent-soft cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🦉 Bestiário & Combate (<span id="arena-count-badge">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- MODO A: FICHA DO RATO & INVENTÁRIO VISUAL                           -->
+      <!-- =================================================================== -->
+      <div id="left-panel-mouse" class="flex flex-col gap-3">
+        
+        <!-- Cabeçalho da Ficha + Gerador Automático -->
+        <div class="zine-box p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 zine-border">
+            <h2 class="font-zine text-base font-black flex items-center gap-1.5">
+              <span>🐭 Ficha do Rato</span>
+            </h2>
+            <button onclick="generateRandomMouse()" class="zine-btn accent-soft hover:accent-mid px-2.5 py-1 text-xs font-bold cursor-pointer flex items-center gap-1">
+              <span>✨ Gerar Rato Aleatório</span>
+            </button>
+          </div>
+
+          <!-- Identidade do Rato -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider zine-muted">Nome do Rato</label>
+              <input id="char-name" type="text" value="Pimenta Bodespinha" oninput="onCharacterChanged()" class="w-full font-hand text-lg font-bold zine-sub border-b-2 zine-border px-2 py-0.5 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider zine-muted">Antecedente</label>
+              <input id="char-bg" type="text" value="Forrageador de cozinha" oninput="saveState()" class="w-full font-hand text-lg zine-sub border-b-2 zine-border px-2 py-0.5 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold uppercase zine-muted">Signo</label>
+              <input id="char-sign" type="text" value="Bolota (Curioso)" oninput="saveState()" class="w-full zine-sub border zine-border/60 rounded px-1.5 py-1 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase zine-muted">Pelagem</label>
+              <input id="char-coat" type="text" value="Caramelo Listrado" oninput="saveState()" class="w-full zine-sub border zine-border/60 rounded px-1.5 py-1 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase zine-muted">Detalhe Físico</label>
+              <input id="char-look" type="text" value="Roupas remendadas" oninput="saveState()" class="w-full zine-sub border zine-border/60 rounded px-1.5 py-1 font-semibold" />
+            </div>
+          </div>
+
+          <!-- Bloco de Atributos (FOR, DES, VON) + PR + Nível/XP/Grãos -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
+            <div class="sm:col-span-7 border-2 zine-border rounded-lg overflow-hidden zine-sub">
+              <div class="grid grid-cols-12 bg-[#382e2b] text-white text-[10px] font-bold uppercase py-1 px-2">
+                <div class="col-span-4">Atributo</div>
+                <div class="col-span-3 text-center">Máx</div>
+                <div class="col-span-3 text-center">Atual</div>
+                <div class="col-span-2 text-right">Testar</div>
+              </div>
+
+              <!-- FOR -->
+              <div class="grid grid-cols-12 items-center px-2 py-1.5 border-b zine-border/30">
+                <div class="col-span-4 font-zine font-bold text-sm">FOR</div>
+                <div class="col-span-3 text-center">
+                  <input id="str-max" type="number" min="1" max="20" value="10" oninput="onCharacterChanged()" class="w-11 text-center font-mono-dice font-bold zine-sub border zine-border/50 rounded py-0.5 text-sm" />
+                </div>
+                <div class="col-span-3 text-center">
+                  <input id="str-cur" type="number" min="0" max="20" value="10" oninput="onCharacterChanged()" class="w-11 text-center font-mono-dice font-bold accent-soft border zine-border rounded py-0.5 text-sm" />
+                </div>
+                <div class="col-span-2 text-right">
+                  <button onclick="rollStatTest('FOR', 'str-cur')" class="zine-btn accent-strong px-2 py-0.5 text-xs font-mono-dice font-bold cursor-pointer">d20</button>
+                </div>
+              </div>
+
+              <!-- DES -->
+              <div class="grid grid-cols-12 items-center px-2 py-1.5 border-b zine-border/30">
+                <div class="col-span-4 font-zine font-bold text-sm">DES</div>
+                <div class="col-span-3 text-center">
+                  <input id="dex-max" type="number" min="1" max="20" value="11" oninput="onCharacterChanged()" class="w-11 text-center font-mono-dice font-bold zine-sub border zine-border/50 rounded py-0.5 text-sm" />
+                </div>
+                <div class="col-span-3 text-center">
+                  <input id="dex-cur" type="number" min="0" max="20" value="11" oninput="onCharacterChanged()" class="w-11 text-center font-mono-dice font-bold accent-soft border zine-border rounded py-0.5 text-sm" />
+                </div>
+                <div class="col-span-2 text-right">
+                  <button onclick="rollStatTest('DES', 'dex-cur')" class="zine-btn accent-strong px-2 py-0.5 text-xs font-mono-dice font-bold cursor-pointer">d20</button>
+                </div>
+              </div>
+
+              <!-- VON -->
+              <div class="grid grid-cols-12 items-center px-2 py-1.5">
+                <div class="col-span-4 font-zine font-bold text-sm">VON</div>
+                <div class="col-span-3 text-center">
+                  <input id="wil-max" type="number" min="1" max="20" value="9" oninput="onCharacterChanged()" class="w-11 text-center font-mono-dice font-bold zine-sub border zine-border/50 rounded py-0.5 text-sm" />
+                </div>
+                <div class="col-span-3 text-center">
+                  <input id="wil-cur" type="number" min="0" max="20" value="9" oninput="onCharacterChanged()" class="w-11 text-center font-mono-dice font-bold accent-soft border zine-border rounded py-0.5 text-sm" />
+                </div>
+                <div class="col-span-2 text-right">
+                  <button onclick="rollStatTest('VON', 'wil-cur')" class="zine-btn accent-strong px-2 py-0.5 text-xs font-mono-dice font-bold cursor-pointer">d20</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PR, Grãos, Nível -->
+            <div class="sm:col-span-5 flex flex-col justify-between gap-2">
+              <div class="border-2 zine-border rounded-lg p-2 zine-sub">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-zine font-bold text-sm">PR</span>
+                  <span class="text-[10px] zine-muted">Proteção contra dano</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <div class="flex-1">
+                    <span class="block text-[9px] uppercase text-center zine-muted">Máx</span>
+                    <input id="hp-max" type="number" min="1" max="50" value="4" oninput="onCharacterChanged()" class="w-full text-center font-mono-dice font-bold zine-sub border zine-border/50 rounded py-0.5 text-sm" />
+                  </div>
+                  <span class="font-bold pt-3">/</span>
+                  <div class="flex-1">
+                    <span class="block text-[9px] uppercase text-center zine-muted">Atual</span>
+                    <input id="hp-cur" type="number" min="0" max="50" value="4" oninput="onCharacterChanged()" class="w-full text-center font-mono-dice font-bold accent-soft border zine-border rounded py-0.5 text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-2 zine-border rounded-lg p-2 zine-sub grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase zine-muted">🌾 Grãos (/250)</label>
+                  <input id="char-pips" type="number" min="0" value="15" oninput="checkPipsWarning(); saveState()" class="w-full font-mono-dice font-bold text-sm zine-sub border zine-border/60 rounded px-1.5 py-0.5" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase zine-muted">⭐ Nível / XP</label>
+                  <div class="flex items-center gap-1">
+                    <input id="char-lvl" type="number" min="1" max="10" value="1" oninput="saveState()" class="w-9 text-center font-mono-dice font-bold text-sm accent-soft border zine-border rounded py-0.5" title="Nível" />
+                    <input id="char-xp" type="number" min="0" value="0" oninput="saveState()" class="w-full font-mono-dice text-xs zine-sub border zine-border/60 rounded px-1 py-1" title="XP" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="pips-warning" class="hidden mt-2 text-xs font-bold text-amber-900 bg-amber-100 border border-amber-500 rounded px-2 py-1">
+            ⚠️ Acima de 250 grãos: cada 250 grãos extras ocupa 1 espaço de inventário (Bolsa de Grãos)!
+          </div>
+
+          <!-- Botões Rápidos de Descanso -->
+          <div class="mt-2.5 pt-2 border-t border-dashed zine-border/40 flex flex-wrap items-center justify-between gap-1.5 text-xs">
+            <span class="font-bold zine-muted">Descanso:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="takeRest('short')" class="zine-btn zine-sub px-2 py-0.5 font-semibold cursor-pointer hover:accent-soft">Curto (+d6+1 PR)</button>
+              <button onclick="takeRest('long')" class="zine-btn zine-sub px-2 py-0.5 font-semibold cursor-pointer hover:accent-soft">Longo (Full PR)</button>
+              <button onclick="takeRest('full')" class="zine-btn zine-sub px-2 py-0.5 font-semibold cursor-pointer hover:accent-soft">Completo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INVENTÁRIO VISUAL EM GRADE + SELETOR DE ALVO PARA ATAQUES DOS JOGADORES -->
+        <div class="zine-box p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 zine-border">
+            <div>
+              <h3 class="font-zine text-sm font-black">🎒 Inventário & Combate</h3>
+              <p class="text-[11px] zine-muted">Escolha um inimigo na mira para descontar o dano direto nele!</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="encumbrance-badge" class="text-[11px] font-mono-dice font-bold px-2 py-0.5 rounded-full accent-soft border zine-border">Carga: 4/10</span>
+              <button onclick="openItemModal(null)" class="zine-btn accent-strong px-2.5 py-1 text-xs font-bold cursor-pointer">+ Item / Condição</button>
+            </div>
+          </div>
+
+          <!-- Mira de Combate do Jogador (Sincronizada com a Arena do Narrador) -->
+          <div class="mb-2.5 p-2 rounded-lg accent-soft border-2 zine-border flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label for="player-combat-target" class="font-bold text-accent-dark flex items-center gap-1">
+              <span>🎯 Alvo na Mira:</span>
+            </label>
+            <select id="player-combat-target" onchange="selectedPlayerTargetUid = this.value" class="flex-1 min-w-[160px] zine-sub border-2 zine-border rounded-lg px-2 py-1 font-bold text-xs">
+              <option value="">Sem alvo (apenas rolar dano no chat)</option>
+            </select>
+          </div>
+
+          <div id="encumbered-alert" class="hidden mb-2.5 p-2 rounded-lg bg-rose-100 border-2 border-rose-700 text-rose-950 text-xs font-bold">
+            🚨 PESADO! Você ultrapassou os 10 espaços. Não pode correr e faz todos os Testes com Desvantagem!
+          </div>
+
+          <!-- Patas e Corpo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider zine-muted mb-1">⚔️ Patas (Pronto para uso)</div>
+              <div class="grid grid-cols-1 gap-2">
+                <div id="slot-0"></div>
+                <div id="slot-1"></div>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider zine-muted mb-1">🛡️ Corpo (Vestido / Rápido)</div>
+              <div class="grid grid-cols-1 gap-2">
+                <div id="slot-2"></div>
+                <div id="slot-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bolsa -->
+          <div class="mb-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider zine-muted mb-1">🎒 Bolsa (Gasta 1 ação para pegar em combate)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div id="slot-4"></div>
+              <div id="slot-5"></div>
+              <div id="slot-6"></div>
+              <div id="slot-7"></div>
+              <div id="slot-8"></div>
+              <div id="slot-9"></div>
+            </div>
+          </div>
+
+          <!-- Espaço de Bravura -->
+          <div class="pt-2 border-t border-dashed zine-border/40">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-accent-dark">🦁 Espaço de Bravura (Ignora 1 Condição por ponto)</span>
+              <span class="text-[10px] zine-muted">Nível 2+</span>
+            </div>
+            <div id="slot-10"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- MODO B: BESTIÁRIO OFICIAL & ARENA DE COMBATE (NARRADOR / SOLO)       -->
+      <!-- =================================================================== -->
+      <div id="left-panel-bestiary" class="hidden flex-col gap-3">
+        
+        <!-- Aviso caso um Convidado abra a aba do Bestiário -->
+        <div id="bestiary-guest-notice" class="hidden zine-box p-3.5 text-xs space-y-1.5 border-2">
+          <div class="font-zine font-bold text-sm">🔒 Escudo do Bestiário Reservado ao Anfitrião</div>
+          <p class="zine-muted leading-relaxed">
+            Apenas o jogador que criou a sala adiciona monstros e controla os ataques deles. Quando o Anfitrião colocar inimigos em cena, eles aparecerão automaticamente no seletor <strong>"🎯 Alvo na Mira"</strong> na sua aba <strong>Minha Ficha & Bolsa</strong>!
+          </p>
+        </div>
+
+        <!-- ARENA DE INIMIGOS ATIVOS EM CENA (Controle do Narrador / Solo) -->
+        <div id="bestiary-host-workspace" class="flex flex-col gap-3">
+          <div class="zine-box p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 zine-border">
+              <div>
+                <h2 class="font-zine text-base font-black">⚔️ Inimigos em Combate</h2>
+                <p class="text-[11px] zine-muted">Escolha o Rato alvo e ataque: o dano desconta automático na ficha dele!</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openCustomEnemyModal()" class="zine-btn accent-soft px-2 py-1 text-[11px] font-bold cursor-pointer">+ Custom</button>
+                <button onclick="rollAllEnemiesInitiative()" class="zine-btn accent-soft px-2 py-1 text-[11px] font-bold cursor-pointer">⚡ DES</button>
+                <button onclick="clearArena()" class="zine-btn zine-sub px-2 py-1 text-[11px] font-bold text-rose-500 cursor-pointer">Limpar</button>
+              </div>
+            </div>
+
+            <!-- Lista de Inimigos na Cena -->
+            <div id="arena-list" class="space-y-3"></div>
+          </div>
+
+          <!-- COMPÊNDIO DE CRIATURAS OFICIAIS DO LIVRO (SRD) -->
+          <div class="zine-box p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 zine-border">
+              <div>
+                <h3 class="font-zine text-sm font-black">📖 Bestiário Oficial (11 Criaturas)</h3>
+                <p class="text-[11px] zine-muted">Adicione à cena ou sorteie variantes 1d6 direto no chat.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-1.5 mb-2.5">
+              <input id="bestiary-search" type="text" oninput="renderBestiary()" placeholder="Buscar monstro (Gato, Cobra, Aranha...)" class="flex-1 text-xs zine-sub border-2 zine-border rounded-lg px-2 py-1 focus:outline-none" />
+              <select id="bestiary-filter" onchange="renderBestiary()" class="text-xs zine-sub border-2 zine-border rounded-lg px-1.5 py-1 font-bold">
+                <option value="all">Todas</option>
+                <option value="predator">Predadores</option>
+                <option value="folk">Povos/Rivais</option>
+                <option value="arcane">Arcanos</option>
+              </select>
+            </div>
+
+            <div id="bestiary-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COLUNA 2: ORÁCULO VRZZN (ANFITRIÃO), DADOS & GRIMÓRIO DE REGRAS (4)   -->
+    <!-- ===================================================================== -->
+    <section id="col-oracle" class="hidden lg:flex lg:col-span-4 flex-col gap-3">
+      
+      <!-- ORÁCULO CENTRAL VRZZN -->
+      <div class="zine-box p-3.5 border-2">
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b-2 zine-border">
+          <div>
+            <h2 class="font-zine text-base font-black flex items-center gap-1.5">
+              <span>🔮 Oráculo VrzzN</span>
+            </h2>
+            <p class="text-[11px] zine-muted">Ferramenta do Anfitrião / Criador da Sala</p>
+          </div>
+          <a id="vrzzn-external-link" href="https://guicaol.github.io/VrzznDigital/" target="_blank" rel="noopener noreferrer" class="zine-btn accent-soft px-2 py-1 text-[11px] font-bold flex items-center gap-1 hover:accent-mid">
+            <span>VrzzN Digital ↗</span>
+          </a>
+        </div>
+
+        <div id="oracle-guest-lock" class="hidden p-3 rounded-lg zine-sub border-2 border-dashed zine-border text-center space-y-1">
+          <div class="text-lg">🔒</div>
+          <div class="font-zine font-bold text-xs">Oráculo Reservado ao Anfitrião (MJ)</div>
+          <p class="text-[11px] zine-muted leading-relaxed">
+            Apenas o jogador que criou a sala controla o <strong>Oráculo VrzzN</strong>. Faça suas perguntas no <strong>Chat Geral</strong>!
+          </p>
+        </div>
+
+        <div id="oracle-host-controls" class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Pergunta dos jogadores ou dúvida de cena:</label>
+            <textarea id="oracle-question" rows="2" placeholder="Ex: A porta de pedra está trancada? Há guardas no corredor?" class="w-full text-sm zine-sub border-2 zine-border rounded-lg p-2 focus:outline-none"></textarea>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-bold uppercase zine-muted mb-1">1. Pergunta Fechada (Sim / Não):</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="consultVrzznYesNo('Improvável')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 text-xs font-bold cursor-pointer">
+                Improvável
+                <span class="block text-[9px] font-normal zine-muted">Difícil ocorrer</span>
+              </button>
+              <button onclick="consultVrzznYesNo('50 / 50')" class="zine-btn accent-soft hover:accent-mid py-1.5 px-2 text-xs font-bold cursor-pointer">
+                50 / 50
+                <span class="block text-[9px] font-normal zine-muted">Chance igual</span>
+              </button>
+              <button onclick="consultVrzznYesNo('Provável')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 text-xs font-bold cursor-pointer">
+                Provável
+                <span class="block text-[9px] font-normal zine-muted">Bem possível</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-bold uppercase zine-muted mb-1">2. Inspiração & Criação de Cena (Aberto):</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="consultVrzznInspiration('scene')" class="zine-btn accent-strong py-1.5 px-2 text-xs font-bold cursor-pointer flex items-center justify-center gap-1">
+                <span>✨ Visão / Tema</span>
+              </button>
+              <button onclick="consultVrzznInspiration('twist')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 text-xs font-bold cursor-pointer flex items-center justify-center gap-1">
+                <span>⚡ Reviravolta</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="oracle-last-result" class="p-2.5 rounded-lg accent-soft border-2 zine-border text-sm">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-accent-dark mb-0.5">Sussurro do Oráculo VrzzN:</div>
+            <p class="font-semibold italic">Faça uma pergunta acima. A resposta será revelada aqui e enviada para todos no Chat Geral.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROLADOR DE DADOS & MEDIDOR DE DIFICULDADE -->
+      <div class="zine-box p-3.5">
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b-2 zine-border">
+          <h3 class="font-zine text-sm font-black">🎲 Dados & Dificuldade</h3>
+          <span id="difficulty-badge" class="text-[10px] font-mono-dice font-bold px-2 py-0.5 rounded-full accent-soft border zine-border">Normal (1d20)</span>
+        </div>
+
+        <div class="mb-3 p-2.5 rounded-lg zine-sub border zine-border/60">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+            <span>Medidor de Dificuldade / Situação:</span>
+            <span id="diff-modifier-label" class="text-accent-dark font-mono-dice">Alvo +0</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1 text-[10px] font-bold">
+            <button onclick="setDifficultyLevel('easy')" id="diff-btn-easy" class="py-1.5 px-1 rounded border-2 zine-border zine-sub hover:accent-soft cursor-pointer text-center">
+              🍀 Vantagem
+              <span class="block text-[9px] font-normal opacity-80">2d20 menor</span>
+            </button>
+            <button onclick="setDifficultyLevel('normal')" id="diff-btn-normal" class="py-1.5 px-1 rounded border-2 zine-border accent-strong cursor-pointer text-center">
+              ⚖️ Normal
+              <span class="block text-[9px] font-normal opacity-90">1d20 padrão</span>
+            </button>
+            <button onclick="setDifficultyLevel('hard')" id="diff-btn-hard" class="py-1.5 px-1 rounded border-2 zine-border zine-sub hover:accent-soft cursor-pointer text-center">
+              ⚠️ Difícil
+              <span class="block text-[9px] font-normal opacity-80">2d20 maior</span>
+            </button>
+            <button onclick="setDifficultyLevel('extreme')" id="diff-btn-extreme" class="py-1.5 px-1 rounded border-2 zine-border zine-sub hover:accent-soft cursor-pointer text-center">
+              💀 Extremo
+              <span class="block text-[9px] font-normal opacity-80">2d20 + (-2)</span>
+            </button>
+          </div>
+          <p id="diff-desc-text" class="text-[10px] zine-muted mt-1.5">
+            Risco padrão: role 1d20. Sucesso se o resultado for <strong>menor ou igual</strong> ao atributo.
+          </p>
+        </div>
+
+        <!-- Testes Rápidos de Atributo -->
+        <div class="mb-2.5">
+          <span class="block text-[10px] font-bold uppercase tracking-wider zine-muted mb-1">Testes Rápidos com a Dificuldade Acima:</span>
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <button onclick="rollStatTest('FOR', 'str-cur')" class="zine-btn accent-soft hover:accent-mid py-1.5 px-2 font-bold cursor-pointer flex items-center justify-center gap-1">
+              <span>💪 FOR</span>
+              <span id="quick-stat-str" class="font-mono-dice font-black px-1.5 py-0.2 rounded zine-sub border zine-border text-[11px]">10</span>
+            </button>
+            <button onclick="rollStatTest('DES', 'dex-cur')" class="zine-btn accent-soft hover:accent-mid py-1.5 px-2 font-bold cursor-pointer flex items-center justify-center gap-1">
+              <span>⚡ DES</span>
+              <span id="quick-stat-dex" class="font-mono-dice font-black px-1.5 py-0.2 rounded zine-sub border zine-border text-[11px]">11</span>
+            </button>
+            <button onclick="rollStatTest('VON', 'wil-cur')" class="zine-btn accent-soft hover:accent-mid py-1.5 px-2 font-bold cursor-pointer flex items-center justify-center gap-1">
+              <span>🧠 VON</span>
+              <span id="quick-stat-wil" class="font-mono-dice font-black px-1.5 py-0.2 rounded zine-sub border zine-border text-[11px]">9</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dados Poliédricos -->
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 mb-2.5">
+          <button onclick="rollDie(4)" class="zine-btn zine-sub hover:accent-soft py-1.5 font-mono-dice text-xs font-bold cursor-pointer">d4</button>
+          <button onclick="rollDie(6)" class="zine-btn zine-sub hover:accent-soft py-1.5 font-mono-dice text-xs font-bold cursor-pointer">d6</button>
+          <button onclick="rollDie(8)" class="zine-btn zine-sub hover:accent-soft py-1.5 font-mono-dice text-xs font-bold cursor-pointer">d8</button>
+          <button onclick="rollDie(10)" class="zine-btn zine-sub hover:accent-soft py-1.5 font-mono-dice text-xs font-bold cursor-pointer">d10</button>
+          <button onclick="rollDie(12)" class="zine-btn zine-sub hover:accent-soft py-1.5 font-mono-dice text-xs font-bold cursor-pointer">d12</button>
+          <button id="poly-d20-btn" onclick="rollDie(20)" class="zine-btn accent-strong py-1.5 font-mono-dice text-xs font-bold cursor-pointer">1d20</button>
+          <button onclick="rollD66()" class="zine-btn zine-sub hover:accent-soft py-1.5 font-mono-dice text-xs font-bold cursor-pointer">d66</button>
+        </div>
+
+        <!-- Geradores Rápidos -->
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button onclick="rollMausritterTable('encounter')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 font-bold cursor-pointer">🐾 Encontro (1d6)</button>
+          <button onclick="rollMausritterTable('reaction')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 font-bold cursor-pointer">🤝 Reação PNJ (2d6)</button>
+          <button onclick="rollMausritterTable('treasure')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 font-bold cursor-pointer">🧀 Tesouro (1d20)</button>
+          <button onclick="rollMausritterTable('luck')" class="zine-btn zine-sub hover:accent-soft py-1.5 px-2 font-bold cursor-pointer">🍀 Sorte (3-em-6)</button>
+        </div>
+      </div>
+
+      <!-- MONITOR DE TEMPO, TURNOS & CLIMA -->
+      <div class="zine-box p-3.5">
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b-2 zine-border">
+          <h3 class="font-zine text-sm font-black">⏳ Turnos, Vigília & Clima</h3>
+          <span id="world-sync-badge" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded accent-soft border zine-border">Controle do Anfitrião</span>
+        </div>
+
+        <div class="mb-3">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold">Turnos de Exploração (10 min):</span>
+            <button id="btn-advance-turn" onclick="advanceTurn()" class="zine-btn accent-soft px-2 py-0.5 text-[11px] font-bold cursor-pointer">+1 Turno</button>
+          </div>
+          <div class="grid grid-cols-6 gap-1.5 text-center font-mono-dice text-xs font-bold">
+            <button onclick="setTurn(1)" id="turn-box-1" class="world-ctrl py-1.5 rounded border-2 zine-border zine-sub cursor-pointer">1</button>
+            <button onclick="setTurn(2)" id="turn-box-2" class="world-ctrl py-1.5 rounded border-2 zine-border zine-sub cursor-pointer">2</button>
+            <button onclick="setTurn(3)" id="turn-box-3" class="world-ctrl py-1.5 rounded border-2 zine-border zine-sub cursor-pointer">3 🐾</button>
+            <button onclick="setTurn(4)" id="turn-box-4" class="world-ctrl py-1.5 rounded border-2 zine-border zine-sub cursor-pointer">4</button>
+            <button onclick="setTurn(5)" id="turn-box-5" class="world-ctrl py-1.5 rounded border-2 zine-border zine-sub cursor-pointer">5</button>
+            <button onclick="setTurn(6)" id="turn-box-6" class="world-ctrl py-1.5 rounded border-2 zine-border zine-sub cursor-pointer">6 🔥</button>
+          </div>
+          <p class="text-[10px] zine-muted mt-1">Turno 3 e 6: role Encontro (1 em d6). Turno 6: marque uso de Tocha.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold uppercase zine-muted mb-0.5">Vigília (6h)</label>
+            <select id="world-watch" onchange="syncWorldState()" class="world-ctrl w-full zine-sub border-2 zine-border rounded-lg px-2 py-1 font-bold">
+              <option value="Manhã">🌅 Manhã</option>
+              <option value="Tarde">☀️ Tarde</option>
+              <option value="Noite">🌙 Noite</option>
+              <option value="Madrugada">🦉 Madrugada</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase zine-muted mb-0.5">Estação</label>
+            <div class="flex gap-1">
+              <select id="world-season" onchange="syncWorldState()" class="world-ctrl w-full zine-sub border-2 zine-border rounded-lg px-1.5 py-1 font-bold">
+                <option value="Primavera">🌸 Primavera</option>
+                <option value="Verão">🌻 Verão</option>
+                <option value="Outono">🍂 Outono</option>
+                <option value="Inverno">❄️ Inverno</option>
+              </select>
+              <button id="btn-roll-weather" onclick="rollWeather()" class="world-ctrl zine-btn accent-soft px-2 py-1 font-bold cursor-pointer" title="Rolar Clima (2d6)">🎲</button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2 px-2.5 py-1.5 rounded-lg zine-sub border zine-border/40 text-xs flex items-center justify-between">
+          <span class="font-bold zine-muted">Clima atual:</span>
+          <span id="world-weather" class="font-bold">Brilhante e ensolarado</span>
+        </div>
+      </div>
+
+      <!-- GRIMÓRIO DE BOLSO: REGRAS MINIMIZÁVEIS -->
+      <div class="zine-box p-3.5">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b-2 zine-border">
+          <h3 class="font-zine text-sm font-black">📚 Regras Rápidas (Minimizáveis)</h3>
+          <span class="text-[10px] zine-muted">Clique para abrir/fechar</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+          <details class="zine-rule rounded-lg border zine-border/70 zine-sub overflow-hidden">
+            <summary class="px-2.5 py-1.5 font-bold flex items-center justify-between hover:accent-soft/50">
+              <span>🎯 Testes & Vantagem / Desvantagem</span>
+              <span class="rule-chevron text-[10px]">▶</span>
+            </summary>
+            <div class="px-2.5 pb-2 pt-1 border-t zine-border/30 zine-muted leading-relaxed space-y-1">
+              <p>• <strong>Teste de Atributo:</strong> Role <code>1d20</code>. Sucesso se o resultado for <strong>menor ou igual</strong> ao atributo (FOR, DES ou VON).</p>
+              <p>• <strong>Vantagem:</strong> Role <code>2d20</code> e fique com o <strong>menor</strong>. <strong>Desvantagem:</strong> Role <code>2d20</code> e fique com o <strong>maior</strong>.</p>
+            </div>
+          </details>
+
+          <details class="zine-rule rounded-lg border zine-border/70 zine-sub overflow-hidden">
+            <summary class="px-2.5 py-1.5 font-bold flex items-center justify-between hover:accent-soft/50">
+              <span>⚔️ Combate, Armadura & Dano Crítico</span>
+              <span class="rule-chevron text-[10px]">▶</span>
+            </summary>
+            <div class="px-2.5 pb-2 pt-1 border-t zine-border/30 zine-muted leading-relaxed space-y-1">
+              <p>• <strong>Ataques Sempre Acertam:</strong> Role o dado da arma e subtraia a Armadura do alvo. Prejudicado = <code>d4</code>. Melhorado = <code>d12</code>.</p>
+              <p>• <strong>Dano & Crítico:</strong> Reduz primeiro o <strong>PR</strong>. O excesso vai para a <strong>FOR</strong> e exige um <strong>Teste de FOR</strong>: se falhar, sofre <strong>Dano Crítico</strong> (ganha Condição <em>Ferido</em> e fica incapacitado).</p>
+            </div>
+          </details>
+
+          <details class="zine-rule rounded-lg border zine-border/70 zine-sub overflow-hidden">
+            <summary class="px-2.5 py-1.5 font-bold flex items-center justify-between hover:accent-soft/50">
+              <span>✨ Magia, Poder & Falha Mágica</span>
+              <span class="rule-chevron text-[10px]">▶</span>
+            </summary>
+            <div class="px-2.5 pb-2 pt-1 border-t zine-border/30 zine-muted leading-relaxed space-y-1">
+              <p>• <strong>Conjurando:</strong> Escolha Poder (1 a 3) e role <code>[Poder]d6</code>. Em <strong>4–6</strong>, marque 1 uso. Para cada <strong>6</strong>, sofra <code>1d6</code> dano em VON e faça Teste de VON.</p>
+            </div>
+          </details>
+
+          <details class="zine-rule rounded-lg border zine-border/70 zine-sub overflow-hidden">
+            <summary class="px-2.5 py-1.5 font-bold flex items-center justify-between hover:accent-soft/50">
+              <span>🗣️ Comunicação & Escala de Bando</span>
+              <span class="rule-chevron text-[10px]">▶</span>
+            </summary>
+            <div class="px-2.5 pb-2 pt-1 border-t zine-border/30 zine-muted leading-relaxed space-y-1">
+              <p>• <strong>Idiomas:</strong> Roedores se entendem; outros mamíferos exigem Teste de <strong>VON</strong>; insetos/aves não falam diretamente.</p>
+              <p>• <strong>Escala de Bando (ex: Gato):</strong> Rato isolado causa <code>d4</code> contra o Gato, e o Gato causa <code>d12</code> contra um rato isolado.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COLUNA 3: CHAT GERAL DA MESA & LOG DE COMBATE (3 COLUNAS)             -->
+    <!-- ===================================================================== -->
+    <section id="col-chat" class="hidden lg:flex lg:col-span-3 flex-col gap-3">
+      <div class="zine-box p-3 flex flex-col h-[calc(100vh-148px)] min-h-[560px]">
+        
+        <div class="flex items-center justify-between pb-2 mb-2 border-b-2 zine-border">
+          <div>
+            <h2 class="font-zine text-sm font-black">💬 Chat Geral & Combate</h2>
+            <p class="text-[10px] zine-muted">Ataques direcionados, dano automático e Oráculo</p>
+          </div>
+          <button onclick="clearChatLog()" class="text-[11px] font-bold zine-muted hover:text-rose-500 underline cursor-pointer">Limpar</button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+          <div class="p-2.5 rounded-lg accent-soft border zine-border/50">
+            <div class="font-bold text-accent-dark mb-0.5">🐭 Mesa Unificada Pronta!</div>
+            <p class="leading-relaxed">
+              O Anfitrião pode colocar monstros do <strong>Bestiário</strong> em cena e escolher qual <strong>Rato</strong> será atacado (descontando PR e Atributos automaticamente!). Os jogadores também podem selecionar o monstro na mira para causar dano direto.
+            </p>
+          </div>
+        </div>
+
+        <form onsubmit="sendChatMessage(event)" class="mt-2 pt-2 border-t-2 zine-border flex flex-col gap-1.5">
+          <div class="flex gap-1.5">
+            <input id="chat-input" type="text" placeholder="Fale ou pergunte ao Oráculo..." class="flex-1 text-xs zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5 focus:outline-none" />
+            <button type="submit" class="zine-btn accent-strong px-3 py-1.5 text-xs font-bold cursor-pointer">Enviar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: ADICIONAR / EDITAR ITEM COM ROLAGENS PRÓPRIAS                    -->
+  <!-- ======================================================================= -->
+  <div id="item-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="zine-box max-w-lg w-full p-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 mb-3 border-b-2 zine-border">
+        <h3 class="font-zine text-base font-black">🎒 Configurar Item ou Condição</h3>
+        <button onclick="toggleModal('item-modal')" class="font-bold text-sm px-2 py-0.5 hover:bg-black/10 rounded cursor-pointer">✕</button>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-xs font-bold uppercase zine-muted mb-1">Modelos Prontos do Livro:</label>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" onclick="fillItemPreset('Adaga (Leve)', 'Pata principal/outra', 1, 'weapon', 'd6', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">🗡️ Adaga (d6)</button>
+          <button type="button" onclick="fillItemPreset('Espada (Média)', 'd6 (1 pata) / d8 (2 patas)', 1, 'weapon', 'd6', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">⚔️ Espada (d6/d8)</button>
+          <button type="button" onclick="fillItemPreset('Lança (Pesada)', 'Ambas as patas', 2, 'weapon', 'd10', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">🔱 Lança (d10)</button>
+          <button type="button" onclick="fillItemPreset('Arco (Longo)', 'Alcance Longo • Ambas patas', 2, 'weapon', 'd8', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">🏹 Arco (d8)</button>
+          <button type="button" onclick="fillItemPreset('Armadura Leve', '1 def • Outra pata + Corpo', 2, 'armor', '', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">🛡️ Arm. Leve (1 def)</button>
+          <button type="button" onclick="fillItemPreset('Feitiço: Míssil Mágico', 'Causa [SOMA]+[DADOS] dano', 1, 'spell', 'd6', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">✨ Feitiço</button>
+          <button type="button" onclick="fillItemPreset('Tochas', 'Luz • Marca uso a cada 6 Turnos', 1, 'utility', '', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">🔥 Tochas</button>
+          <button type="button" onclick="fillItemPreset('Rações', 'Comida • Cura PR no Descanso Longo', 1, 'utility', '', 3)" class="zine-btn zine-sub px-2 py-1 font-semibold cursor-pointer">🧀 Rações</button>
+          <button type="button" onclick="fillItemPreset('Ferido', 'Desvantagem FOR/DES • Descanso Completo', 1, 'condition', '', 0)" class="zine-btn bg-rose-100 text-rose-950 px-2 py-1 font-semibold cursor-pointer">🩸 Ferido</button>
+        </div>
+      </div>
+
+      <form onsubmit="saveNewItem(event)" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-0.5">Nome do Item / Condição</label>
+            <input id="item-name-field" type="text" required placeholder="Ex: Adaga, Agulha, Feitiço..." class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Espaço Destino</label>
+            <select id="item-slot-field" class="w-full zine-sub border-2 zine-border rounded-lg px-2 py-1.5 font-bold">
+              <option value="0">Pata Principal</option>
+              <option value="1">Outra Pata</option>
+              <option value="2">Corpo 1</option>
+              <option value="3">Corpo 2</option>
+              <option value="4">Bolsa 1</option>
+              <option value="5">Bolsa 2</option>
+              <option value="6">Bolsa 3</option>
+              <option value="7">Bolsa 4</option>
+              <option value="8">Bolsa 5</option>
+              <option value="9">Bolsa 6</option>
+              <option value="10">Bravura (Condição)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-0.5">Categoria (Rolagem no Chat)</label>
+            <select id="item-type-field" onchange="onItemTypeChange()" class="w-full zine-sub border-2 zine-border rounded-lg px-2 py-1.5 font-bold">
+              <option value="weapon">⚔️ Arma (Botão de Ataque + Desgaste)</option>
+              <option value="spell">✨ Feitiço (Botão Conjurar 1-3 Poder)</option>
+              <option value="armor">🛡️ Armadura (Botão Desgaste d6)</option>
+              <option value="utility">🎒 Utilitário / Consumível (Uso d6)</option>
+              <option value="condition">⚠️ Condição Negativa</option>
+            </select>
+          </div>
+          <div id="weapon-die-wrapper">
+            <label class="block font-bold mb-0.5">Dado de Dano da Arma</label>
+            <select id="item-die-field" class="w-full zine-sub border-2 zine-border rounded-lg px-2 py-1.5 font-mono-dice font-bold">
+              <option value="d4">d4 (Improvisada / Prejudicado)</option>
+              <option value="d6" selected>d6 (Leve / Média 1 pata / Curta)</option>
+              <option value="d8">d8 (Média 2 patas / Longa)</option>
+              <option value="d10">d10 (Pesada 2 patas)</option>
+              <option value="d12">d12 (Melhorado)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-0.5">Notas / Regra / Requisito de Término</label>
+          <input id="item-desc-field" type="text" placeholder="Ex: Pata principal, 1 def, ou Termina após Descanso Longo" class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 items-center">
+          <div>
+            <label class="block font-bold mb-0.5">Tamanho (Espaços)</label>
+            <select id="item-size-field" class="w-full zine-sub border-2 zine-border rounded-lg px-2 py-1.5 font-bold">
+              <option value="1">1 Espaço (Normal)</option>
+              <option value="2">2 Espaços (Grande)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Pontos de Uso</label>
+            <select id="item-dots-field" class="w-full zine-sub border-2 zine-border rounded-lg px-2 py-1.5 font-bold">
+              <option value="3">3 círculos (○○○)</option>
+              <option value="6">6 círculos (Lanterna Elét.)</option>
+              <option value="0">Sem pontos de uso</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t zine-border/30">
+          <button type="button" onclick="toggleModal('item-modal')" class="zine-btn zine-sub px-3 py-1.5 font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="zine-btn accent-strong px-4 py-1.5 font-bold cursor-pointer">Guardar na Ficha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: CRIAR ANTAGONISTA CUSTOMIZADO                                    -->
+  <!-- ======================================================================= -->
+  <div id="custom-enemy-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="zine-box max-w-lg w-full p-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 mb-3 border-b-2 zine-border">
+        <h3 class="font-zine text-base font-black">✍️ Criar Antagonista Customizado</h3>
+        <button onclick="toggleModal('custom-enemy-modal')" class="font-bold text-sm px-2 py-0.5 hover:bg-black/10 rounded cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveCustomEnemy(event)" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-0.5">Nome da Criatura / Antagonista</label>
+            <input id="ce-name" type="text" required placeholder="Ex: Capitão Gato Zarolho, Doninha..." class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Ícone (Emoji)</label>
+            <input id="ce-icon" type="text" value="🦡" maxlength="4" class="w-full text-center zine-sub border-2 zine-border rounded-lg px-2 py-1.5 text-base" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1.5">
+          <div>
+            <label class="block font-bold mb-0.5 text-center">PR</label>
+            <input id="ce-hp" type="number" min="1" max="200" value="8" class="w-full text-center font-mono-dice font-bold zine-sub border-2 zine-border rounded-lg py-1" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5 text-center">FOR</label>
+            <input id="ce-str" type="number" min="1" max="30" value="12" class="w-full text-center font-mono-dice font-bold zine-sub border-2 zine-border rounded-lg py-1" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5 text-center">DES</label>
+            <input id="ce-dex" type="number" min="1" max="30" value="12" class="w-full text-center font-mono-dice font-bold zine-sub border-2 zine-border rounded-lg py-1" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5 text-center">VON</label>
+            <input id="ce-wil" type="number" min="1" max="30" value="10" class="w-full text-center font-mono-dice font-bold zine-sub border-2 zine-border rounded-lg py-1" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5 text-center">Armadura</label>
+            <input id="ce-armour" type="number" min="0" max="10" value="1" class="w-full text-center font-mono-dice font-bold zine-sub border-2 zine-border rounded-lg py-1" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-0.5">Ataque Principal (ex: d8 mordida)</label>
+            <input id="ce-atk1" type="text" required value="d8 mordida" class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Ataque Secundário (opcional)</label>
+            <input id="ce-atk2" type="text" placeholder="Ex: d6 garras" class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-0.5">Dano Crítico Especial (opcional)</label>
+          <input id="ce-crit" type="text" placeholder="Ex: Arrasta o rato para a toca; d4 dano de FOR por rodada." class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5" />
+        </div>
+
+        <div>
+          <label class="block font-bold mb-0.5">Desejo / Motivação</label>
+          <input id="ce-wants" type="text" placeholder="Ex: Proteger seus filhotes e espantar invasores." class="w-full zine-sub border-2 zine-border rounded-lg px-2.5 py-1.5" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t zine-border/30">
+          <button type="button" onclick="toggleModal('custom-enemy-modal')" class="zine-btn zine-sub px-3 py-1.5 font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="zine-btn accent-strong px-4 py-1.5 font-bold cursor-pointer">Salvar & Adicionar à Cena</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: GUIA DIDÁTICO DE COMBATE SINCRONIZADO & MULTIPLAYER              -->
+  <!-- ======================================================================= -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="zine-box max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto space-y-4 text-sm">
+      <div class="flex items-center justify-between pb-2 border-b-2 zine-border">
+        <h3 class="font-zine text-lg font-black">📖 Guia Rápido: Combate Sincronizado & Co-op</h3>
+        <button onclick="toggleModal('guide-modal')" class="font-bold text-sm px-2 py-0.5 hover:bg-black/10 rounded cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-3 rounded-lg accent-soft border-2 zine-border space-y-1.5 text-xs leading-relaxed">
+        <h4 class="font-zine font-bold text-sm">⚔️ Como funciona o Combate Bidirecional:</h4>
+        <p><strong>1. Narrador (Criador da Sala) ataca um Jogador:</strong> Na aba <em>"🦉 Bestiário & Combate"</em>, o Anfitrião escolhe o <strong>Alvo (Rato)</strong> no seletor do monstro e clica no ataque (ex: <code>⚔️ Mordida (d8)</code>). O dano desconta a Armadura do rato (se equipada), reduz primeiro o <strong>PR</strong> e passa o excesso diretamente para <strong>FOR / DES / VON</strong> na ficha do jogador alvo!</p>
+        <p><strong>2. Jogadores atacam os Inimigos da Cena:</strong> Na aba <em>"🐭 Minha Ficha & Bolsa"</em>, cada jogador escolhe qual monstro está mirando no seletor <strong>"🎯 Alvo na Mira"</strong> e clica no botão de ataque da arma (ex: <code>⚔️ d6</code>). O dano desconta a Armadura do monstro, reduz seu PR/FOR e rola automaticamente o Teste de Dano Crítico.</p>
+      </div>
+
+      <div class="text-right">
+        <button onclick="toggleModal('guide-modal')" class="zine-btn accent-strong px-4 py-1.5 text-xs font-bold cursor-pointer">Entendi, vamos jogar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT: FICHA + BESTIÁRIO + COMBATE BIDIRECIONAL + PEERJS P2P       -->
+  <!-- ======================================================================= -->
+  <script>
+    /* -----------------------------------------------------------------------
+       1. SISTEMA DE SOM INTERATIVO (WEB AUDIO API)
+    ----------------------------------------------------------------------- */
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+      showToast(isMuted ? 'Sons desativados' : 'Sons ativados');
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'dice') {
+          [0, 0.06, 0.13].forEach((offset, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220 + idx * 75 + Math.random() * 40, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(90, now + offset + 0.05);
+            gain.gain.setValueAtTime(0.18, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.06);
+          });
+        } else if (type === 'sword') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(780, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'scribble') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'oracle') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.08 + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.7);
+          });
+        } else if (type === 'chat') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.06);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+      } catch (e) {}
+    }
+
+    /* -----------------------------------------------------------------------
+       2. DARK MODE, 8 PADRÕES PASTÉIS & ESTADO GLOBAL
+    ----------------------------------------------------------------------- */
+    const THEMES = {
+      rose:       { label: 'Rosa Cerejeira',    hex: '#f3b5c4', dot: '#c95d7e', bgLight: '#fce8ee', bgDark: '#3a262d', border: '#c95d7e' },
+      sage:       { label: 'Verde Musgo',       hex: '#b3d9b8', dot: '#588c56', bgLight: '#e6f2e4', bgDark: '#253625', border: '#588c56' },
+      sky:        { label: 'Azul Aquarela',     hex: '#a8cde8', dot: '#4a86b8', bgLight: '#e3f0fa', bgDark: '#223342', border: '#4a86b8' },
+      lavender:   { label: 'Lavanda Suave',     hex: '#cbb8ea', dot: '#7e5eb5', bgLight: '#eee6fa', bgDark: '#2f2640', border: '#7e5eb5' },
+      honey:      { label: 'Mel & Pêssego',     hex: '#f5c898', dot: '#c4842d', bgLight: '#faeed7', bgDark: '#3b2f1d', border: '#c4842d' },
+      mint:       { label: 'Menta Água',        hex: '#9ee0d5', dot: '#329486', bgLight: '#dcf5f0', bgDark: '#1d3834', border: '#329486' },
+      sunflower:  { label: 'Amarelo Girassol',  hex: '#f2e090', dot: '#b09325', bgLight: '#faf3cf', bgDark: '#38331c', border: '#b09325' },
+      terracotta: { label: 'Terracota Rosado',  hex: '#e8b09e', dot: '#bd664b', bgLight: '#f7e3dc', bgDark: '#3b2620', border: '#bd664b' }
+    };
+
+    let currentTheme = 'rose';
+    let isDarkMode = false;
+    let difficultyLevel = 'normal';
+    let leftPanelMode = 'mouse'; // 'mouse' | 'bestiary'
+
+    // Inventário (11 slots: 0-1 Patas, 2-3 Corpo, 4-9 Bolsa, 10 Bravura)
+    let inventorySlots = [
+      { name: 'Adaga (Leve)', desc: 'Pata principal/outra', size: 1, itemType: 'weapon', die: 'd6', maxDots: 3, usedDots: 0 },
+      { name: 'Tochas', desc: 'Luz • Marca uso a cada 6 Turnos', size: 1, itemType: 'utility', die: '', maxDots: 3, usedDots: 0 },
+      null,
+      null,
+      { name: 'Rações', desc: 'Comida • Cura PR no Descanso Longo', size: 1, itemType: 'utility', die: '', maxDots: 3, usedDots: 0 },
+      { name: 'Armadura Leve', desc: '1 def • Outra pata + Corpo', size: 2, itemType: 'armor', die: '', maxDots: 3, usedDots: 0 },
+      null, null, null, null, null
+    ];
+
+    // Estado da Arena de Combate (Sincronizado do Host para todos os Jogadores)
+    let activeEnemies = [];
+    let customTemplates = [];
+    let selectedPlayerTargetUid = '';
+
+    let worldState = {
+      turn: 1,
+      watch: 'Manhã',
+      season: 'Primavera',
+      weather: 'Brilhante e ensolarado'
+    };
+
+    function switchLeftPanelMode(mode) {
+      leftPanelMode = mode;
+      const mousePanel = document.getElementById('left-panel-mouse');
+      const bestiaryPanel = document.getElementById('left-panel-bestiary');
+      const btnMouse = document.getElementById('left-mode-btn-mouse');
+      const btnBestiary = document.getElementById('left-mode-btn-bestiary');
+
+      if (mode === 'mouse') {
+        mousePanel.classList.remove('hidden');
+        mousePanel.classList.add('flex');
+        bestiaryPanel.classList.add('hidden');
+        bestiaryPanel.classList.remove('flex');
+        btnMouse.classList.add('accent-strong');
+        btnMouse.classList.remove('zine-sub');
+        btnBestiary.classList.remove('accent-strong');
+        btnBestiary.classList.add('zine-sub');
+      } else {
+        bestiaryPanel.classList.remove('hidden');
+        bestiaryPanel.classList.add('flex');
+        mousePanel.classList.add('hidden');
+        mousePanel.classList.remove('flex');
+        btnBestiary.classList.add('accent-strong');
+        btnBestiary.classList.remove('zine-sub');
+        btnMouse.classList.remove('accent-strong');
+        btnMouse.classList.add('zine-sub');
+      }
+    }
+
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      applyDarkModeUI();
+      renderConnectedPlayers();
+      saveState();
+      playSound('scribble');
+    }
+
+    function applyDarkModeUI() {
+      document.documentElement.setAttribute('data-dark', isDarkMode ? 'true' : 'false');
+      const btn = document.getElementById('dark-mode-btn');
+      if (btn) btn.textContent = isDarkMode ? '☀️ Claro' : '🌙 Escuro';
+    }
+
+    function setTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      currentTheme = themeKey;
+      document.documentElement.setAttribute('data-theme', themeKey === 'rose' ? '' : themeKey);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        if (btn.dataset.themeBtn === themeKey) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-current', 'scale-110');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-current', 'scale-110');
+        }
+      });
+      updatePlayerBadge();
+      broadcastPresence();
+      saveState();
+    }
+
+    function updatePlayerBadge() {
+      const pName = document.getElementById('player-name-input').value.trim() || 'Rato Anônimo';
+      const badgeText = document.getElementById('local-badge-name');
+      if (badgeText) badgeText.textContent = pName;
+    }
+
+    function onCharacterChanged() {
+      updateQuickStatButtons();
+      saveState();
+      broadcastPresence();
+      if (canControlOracle()) renderArena();
+    }
+
+    document.getElementById('player-name-input').addEventListener('input', () => {
+      updatePlayerBadge();
+      broadcastPresence();
+      saveState();
+    });
+
+    /* -----------------------------------------------------------------------
+       3. BESTIÁRIO OFICIAL DO LIVRO (SRD MAUSRITTER - 11 CRIATURAS)
+    ----------------------------------------------------------------------- */
+    const OFFICIAL_CREATURES = [
+      {
+        id: 'cat',
+        name: 'Gato (Lorde Felino)',
+        icon: '🐈',
+        category: 'predator',
+        scale: 'Escala de Bando (Warband)',
+        hp: 15, str: 15, dex: 15, wil: 10, armour: 1,
+        attacks: [
+          { label: 'Patada', die: 'd6', targetStat: 'strCur', note: 'd12 vs rato isolado' },
+          { label: 'Mordida', die: 'd8', targetStat: 'strCur', note: 'd12 vs rato isolado' }
+        ],
+        crit: '',
+        special: 'Escala de Bando: ataques de ratos isolados são Prejudicados (d4).',
+        wants: 'Ser servido como realeza. Subornos e juramentos podem poupar vidas.',
+        variantTitle: 'Lordes Felinos (1d6)',
+        variants: [
+          'Balthazar — Ama comer as maiores iguarias',
+          'Melchior — Ama ouro, joias e riquezas',
+          'Solomon — Faz jogos cruéis com prisioneiros',
+          'Hammurabi — Governa com lógica implacável e severa',
+          'Nefertiti — Ama arte, poesia e coisas belas',
+          'Zenobia — Está formando um exército de conquista'
+        ]
+      },
+      {
+        id: 'centipede',
+        name: 'Centopeia',
+        icon: '🐛',
+        category: 'predator',
+        scale: 'Individual',
+        hp: 8, str: 10, dex: 12, wil: 8, armour: 1,
+        attacks: [
+          { label: 'Mordida Venenosa', die: 'd6', targetStat: 'dexCur', note: 'Causa dano em DES' }
+        ],
+        crit: 'Veneno faz efeito: causa d12 de dano direto em FOR!',
+        special: 'Mordida venenosa drena Destreza em vez de Força.',
+        wants: 'Vagar pelos túneis e devorar tudo no caminho.',
+        variantTitle: 'Centopeias Arrepiantes (1d6)',
+        variants: [
+          'Gigante — Do tamanho de uma cobra (12 PR, FOR 15, Armadura 2)',
+          'Nadadora — Arrasta presas para debaixo d’água',
+          'Tigre — Listras amarelas e pretas, mordida causa d8 de dano',
+          'Glutona — Sempre faminta, nunca para de crescer',
+          'Corredora — Uma iguaria rara se conseguirem capturá-la',
+          'Emplumada — Consegue planar por curtas distâncias'
+        ]
+      },
+      {
+        id: 'crow',
+        name: 'Corvo',
+        icon: '🐦‍⬛',
+        category: 'arcane',
+        scale: 'Individual',
+        hp: 12, str: 12, dex: 15, wil: 15, armour: 1,
+        attacks: [
+          { label: 'Bicada', die: 'd8', targetStat: 'strCur', note: '' }
+        ],
+        crit: '',
+        special: 'Voa a 3x a velocidade normal. Conhece duas Canções Mágicas.',
+        wants: 'Proteger lugares sagrados e secretos.',
+        variantTitle: 'Canções de Corvo (1d6)',
+        variants: [
+          'Alvorada — Cria uma luz ofuscante e cegante',
+          'Tristeza — Todos que ouvirem: Teste de VON ou ganham Condição Amedrontado',
+          'Visão — Prevê vagamente um acontecimento futuro',
+          'Vento — Rajada poderosa; Teste de FOR ou é derrubado no chão',
+          'Passado — Revela um evento passado sobre os presentes',
+          'Verdade — Todos que ouvirem não conseguem mentir enquanto a canção durar'
+        ]
+      },
+      {
+        id: 'faerie',
+        name: 'Fada',
+        icon: '🧚',
+        category: 'arcane',
+        scale: 'Individual',
+        hp: 6, str: 10, dex: 15, wil: 15, armour: 0,
+        attacks: [
+          { label: 'Florete de Prata', die: 'd8', targetStat: 'strCur', note: 'Arma mágica/prata' }
+        ],
+        crit: '',
+        special: 'Conhece 1 Feitiço aleatório e usa ilusões (glamour).',
+        wants: 'Promover os planos caprichosos da Rainha das Fadas.',
+        variantTitle: 'Agendas Feéricas (1d6)',
+        variants: [
+          'Sequestrar filhotes de ratos para criá-los como seus',
+          'Dar presentes que provocam ciúme violento entre aliados',
+          'Tocar música que enfeitiça ratos a servi-la',
+          'Usar disfarce ilusório para parecer um rato em perigo',
+          'Apodrecer a comida nos celeiros de inverno',
+          'Enganar um povoado para roubar seus direitos legais'
+        ]
+      },
+      {
+        id: 'frog',
+        name: 'Sapo Cavaleiro',
+        icon: '🐸',
+        category: 'folk',
+        scale: 'Individual',
+        hp: 6, str: 12, dex: 15, wil: 8, armour: 1,
+        attacks: [
+          { label: 'Lança', die: 'd10', targetStat: 'strCur', note: '' },
+          { label: 'Língua Chicote', die: 'd6', targetStat: 'strCur', note: '' }
+        ],
+        crit: 'Salta imediatamente para fora de alcance!',
+        special: 'Sempre age primeiro (exceto se surpreendido). Salta a 2x velocidade.',
+        wants: 'Completar galantemente sua missão de cavalaria.',
+        variantTitle: 'Sapos Cavaleiros-Andantes (1d6)',
+        variants: [
+          'Gwal — Forte, bom coração e mente simples',
+          'Phillip — Humano amaldiçoado procurando uma cura',
+          'Lurf — Senso de honra distorcido e temperamento explosivo',
+          'Slup — Obcecado em abater uma grande fera a qualquer custo',
+          'Uuu — Desesperado para provar sua força em justas',
+          'Puc — Em busca da lendária Caneca da Verdade'
+        ]
+      },
+      {
+        id: 'ghost',
+        name: 'Fantasma',
+        icon: '👻',
+        category: 'arcane',
+        scale: 'Etéreo',
+        hp: 9, str: 5, dex: 10, wil: 10, armour: 0,
+        attacks: [
+          { label: 'Toque Gélido', die: 'd8', targetStat: 'wilCur', note: 'Causa dano em VON' }
+        ],
+        crit: 'Possui o corpo da criatura!',
+        special: 'Ferido APENAS por armas de prata ou mágicas.',
+        wants: 'Libertar-se da dor que o prende ao mundo mortal.',
+        variantTitle: 'Poderes Fantasmagóricos (1d6)',
+        variants: [
+          'Cintilar — Cria d3 ilusões idênticas de si mesmo',
+          'Poltergeist — Arremessa uma criatura ou objeto a d6 x 15 cm',
+          'Aprisionar — Puxa uma criatura para o plano espiritual por 1 Rodada',
+          'Perdição — Impõe a Condição Amedrontado em uma criatura',
+          'Apodrecer — Destrói todas as rações carregadas por uma criatura',
+          'Incorpóreo — Atravessa parede ou piso e reaparece em outro ponto'
+        ]
+      },
+      {
+        id: 'mouse',
+        name: 'Rato Aventureiro (Rival)',
+        icon: '🐭',
+        category: 'folk',
+        scale: 'Individual',
+        hp: 3, str: 9, dex: 9, wil: 9, armour: 0,
+        attacks: [
+          { label: 'Espada', die: 'd6', targetStat: 'strCur', note: '' },
+          { label: 'Arco', die: 'd6', targetStat: 'strCur', note: 'À distância' }
+        ],
+        crit: '',
+        special: 'Comunica-se facilmente com os jogadores.',
+        wants: 'Sentir-se seguro e garantir seu sustento.',
+        variantTitle: 'Ratos Rivais (1d6)',
+        variants: [
+          'Cardo (Thistle) — Cavaleiro caído em desgraça, ainda arrogante',
+          'Beladona — Maga excêntrica procurando novos feitiços',
+          'Feno (Hayseed) — Tentando juntar grãos para recomprar sua fazenda',
+          'Mandrágora — Vigarista que parece totalmente inofensivo',
+          'Calêndula — Ama fogo e teme a escuridão absoluta',
+          'Leif — Rato enorme exilado de uma terra distante'
+        ]
+      },
+      {
+        id: 'owl',
+        name: 'Coruja Feiticeira',
+        icon: '🦉',
+        category: 'arcane',
+        scale: 'Individual',
+        hp: 15, str: 15, dex: 15, wil: 15, armour: 1,
+        attacks: [
+          { label: 'Mordida / Bico', die: 'd10', targetStat: 'strCur', note: '' }
+        ],
+        crit: '',
+        special: 'Voa a 3x a velocidade normal. Conhece dois Feitiços.',
+        wants: 'Colecionar conhecimento raro e feitiços antigos.',
+        variantTitle: 'Corujas Feiticeiras (1d6)',
+        variants: [
+          'Bezalel — Constrói servos mecânicos de sucata',
+          'Morgana — Aliada secreta de um reino feérico',
+          'Próspero — Cria servos quiméricos costurados',
+          'Gavião (Sparrowhawk) — Pode se transformar em qualquer outra ave',
+          'Crowley — Aprisiona fantasmas dentro de tabuletas de feitiços',
+          'Lechuza — Bruxa humana presa na forma de coruja'
+        ]
+      },
+      {
+        id: 'rat',
+        name: 'Ratazana de Gangue',
+        icon: '🐀',
+        category: 'folk',
+        scale: 'Individual',
+        hp: 3, str: 12, dex: 8, wil: 8, armour: 0,
+        attacks: [
+          { label: 'Cutelo Enferrujado', die: 'd6', targetStat: 'strCur', note: '' }
+        ],
+        crit: '',
+        special: 'Fala idioma roedor com gírias próprias.',
+        wants: 'Riqueza fácil, tomando dos mais fracos.',
+        variantTitle: 'Gangues de Ratazanas (1d6)',
+        variants: [
+          'Dedratz — Constroem armadilhas elaboradas com sucata',
+          'Ratos d’Água — Navegadores especialistas em barcos fluviais',
+          'Ratos de Laboratório — Aparência bizarra e habilidades mágicas inatas',
+          'Cavaleiros do Lixo — Usam peitorais e elmos de lata (Armadura 1)',
+          'Gentil-Ratos — Usam cartolas e ternos amassados',
+          'Os Reis — Caudas entrelaçadas em um nó górdio vivo'
+        ]
+      },
+      {
+        id: 'snake',
+        name: 'Cobra',
+        icon: '🐍',
+        category: 'predator',
+        scale: 'Individual',
+        hp: 12, str: 12, dex: 10, wil: 10, armour: 2,
+        attacks: [
+          { label: 'Mordida', die: 'd8', targetStat: 'strCur', note: '' }
+        ],
+        crit: 'Engole inteiro! Causa d4 de dano em FOR por Rodada até escapar.',
+        special: 'Escamas espessas garantem Armadura 2.',
+        wants: 'Dormir tranquila e sem ser perturbada.',
+        variantTitle: 'Cobras Estranhas (1d6)',
+        variants: [
+          'Madeira — Galho esculpido animado por feitiçaria',
+          'Sombra — Desliza sempre fora do campo de visão direta',
+          'Osso — Esqueleto de serpente reanimado dos mortos',
+          'Enguia — Vive submersa e choca ovos roubados',
+          'Pergaminho — Nasceu com um feitiço gravado em suas escamas',
+          'Draco — Possui asas e cospe pequenas lufadas de fogo'
+        ]
+      },
+      {
+        id: 'spider',
+        name: 'Aranha',
+        icon: '🕷️',
+        category: 'predator',
+        scale: 'Individual',
+        hp: 6, str: 8, dex: 15, wil: 10, armour: 1,
+        attacks: [
+          { label: 'Picada Venenosa', die: 'd6', targetStat: 'dexCur', note: 'Causa dano em DES' }
+        ],
+        crit: 'Enrola o rato na teia e foge carregando-o!',
+        special: 'Sobe em paredes e tetos; teias prendem movimentos.',
+        wants: 'Alimentar seus filhotes recém-nascidos.',
+        variantTitle: 'Espécies de Aranhas (1d6)',
+        variants: [
+          'Viúva — Marcas vermelhas brilhantes, picada causa d10 de dano',
+          'Lobo — Peluda, caça em matilhas de d6 aranhas',
+          'Pernilonga — Pacífica na maior parte do tempo, anda sobre a água',
+          'Arquiteta — Tece túneis labirínticos de teias',
+          'Salto Dimensional (Blink) — Como ação, teleporta-se d6 x 25 cm',
+          'Fantasma — Só pode ser ferida por armas de prata ou mágicas'
+        ]
+      }
+    ];
+
+    function renderBestiary() {
+      const search = (document.getElementById('bestiary-search')?.value || '').toLowerCase().trim();
+      const filter = document.getElementById('bestiary-filter')?.value || 'all';
+      const list = document.getElementById('bestiary-list');
+      if (!list) return;
+
+      const all = [...customTemplates, ...OFFICIAL_CREATURES];
+      const filtered = all.filter(c => {
+        const matchesCat = filter === 'all' || c.category === filter;
+        const matchesText = !search ||
+          c.name.toLowerCase().includes(search) ||
+          c.wants.toLowerCase().includes(search) ||
+          (c.special && c.special.toLowerCase().includes(search));
+        return matchesCat && matchesText;
+      });
+
+      list.innerHTML = filtered.map(c => {
+        const atkSummary = c.attacks.map(a => `${a.label} (<strong>${a.die}</strong>)`).join(' ou ');
+        const variantsHTML = (c.variants && c.variants.length > 0)
+          ? `
+            <details class="mt-1.5 rounded border zine-border/50 zine-sub text-[11px]">
+              <summary class="px-2 py-1 font-bold cursor-pointer flex items-center justify-between">
+                <span>🎲 ${escapeHTML(c.variantTitle || 'Variantes (1d6)')}</span>
+                <button type="button" onclick="event.preventDefault(); rollCreatureVariant('${c.id}')" class="zine-btn accent-soft px-1.5 py-0.2 text-[10px] font-mono-dice font-bold cursor-pointer">Rolar 1d6</button>
+              </summary>
+              <ol class="list-decimal list-inside px-2.5 py-1.5 border-t zine-border/30 space-y-0.5 zine-muted">
+                ${c.variants.map(v => `<li>${escapeHTML(v)}</li>`).join('')}
+              </ol>
+            </details>
+          `
+          : '';
+
+        return `
+          <article class="p-2.5 rounded-lg zine-sub border-2 zine-border space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xl">${c.icon}</span>
+                <div>
+                  <h4 class="font-zine font-black text-xs leading-tight">${escapeHTML(c.name)}</h4>
+                  <span class="text-[10px] font-bold uppercase zine-muted">${escapeHTML(c.scale || 'Individual')}</span>
+                </div>
+              </div>
+              <button onclick="spawnEnemy('${c.id}')" class="zine-btn accent-strong px-2 py-1 text-[11px] font-bold cursor-pointer shrink-0">
+                + Colocar na Cena
+              </button>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1 text-center font-mono-dice text-[11px] border-y zine-border/40 py-1 bg-black/5 rounded">
+              <div><span class="block text-[8px] uppercase zine-muted">PR</span><strong>${c.hp}</strong></div>
+              <div><span class="block text-[8px] uppercase zine-muted">FOR</span><strong>${c.str}</strong></div>
+              <div><span class="block text-[8px] uppercase zine-muted">DES</span><strong>${c.dex}</strong></div>
+              <div><span class="block text-[8px] uppercase zine-muted">VON</span><strong>${c.wil}</strong></div>
+              <div><span class="block text-[8px] uppercase zine-muted">Armad.</span><strong>${c.armour}</strong></div>
+            </div>
+
+            <div class="text-[11px] space-y-0.5">
+              <div><strong>⚔️ Ataques:</strong> ${atkSummary}</div>
+              ${c.crit ? `<div class="text-rose-600 dark:text-rose-400"><strong>💀 Crítico:</strong> ${escapeHTML(c.crit)}</div>` : ''}
+              <div class="italic zine-muted"><strong>💭 Desejo:</strong> ${escapeHTML(c.wants)}</div>
+            </div>
+            ${variantsHTML}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function rollCreatureVariant(creatureId) {
+      if (!canControlOracle()) return;
+      playSound('dice');
+      const all = [...customTemplates, ...OFFICIAL_CREATURES];
+      const c = all.find(x => x.id === creatureId);
+      if (!c || !c.variants || c.variants.length === 0) return;
+
+      const idx = Math.floor(Math.random() * c.variants.length);
+      const picked = c.variants[idx];
+      postEventToChat('oracle', `${c.icon} <strong>${escapeHTML(c.name)} — ${escapeHTML(c.variantTitle)} (d6 = ${idx + 1}):</strong> ${escapeHTML(picked)}`);
+    }
+
+    /* -----------------------------------------------------------------------
+       4. ARENA DE COMBATE & ALVOS BIDIRECIONAIS (MONSTRO <-> JOGADOR)
+    ----------------------------------------------------------------------- */
+    function getAllAvailablePlayerTargets() {
+      const targets = [];
+      const myPeerId = (peer && peer.id) ? peer.id : 'local_host';
+      const localInfo = getLocalPlayerInfo();
+      targets.push({
+        peerId: myPeerId,
+        playerName: localInfo.name,
+        charName: localInfo.charName,
+        hpCur: localInfo.hpCur,
+        hpMax: localInfo.hpMax,
+        strCur: localInfo.strCur,
+        armour: localInfo.armour
+      });
+
+      Object.entries(connectedPlayers).forEach(([id, info]) => {
+        if (id === myPeerId) return;
+        targets.push({
+          peerId: id,
+          playerName: info.name || 'Jogador',
+          charName: info.charName || 'Rato',
+          hpCur: info.hpCur ?? '?',
+          hpMax: info.hpMax ?? '?',
+          strCur: info.strCur ?? '?',
+          armour: info.armour ?? 0
+        });
+      });
+
+      return targets;
+    }
+
+    function spawnEnemy(templateId) {
+      if (!canControlOracle()) {
+        showToast('Apenas o Anfitrião pode adicionar inimigos à cena.');
+        return;
+      }
+      playSound('dice');
+      const all = [...customTemplates, ...OFFICIAL_CREATURES];
+      const tpl = all.find(x => x.id === templateId);
+      if (!tpl) return;
+
+      const sameCount = activeEnemies.filter(e => e.templateId === templateId).length;
+      const instanceName = sameCount > 0 ? `${tpl.name} #${sameCount + 1}` : tpl.name;
+      const defaultTarget = getAllAvailablePlayerTargets()[0]?.peerId || 'local_host';
+
+      const instance = {
+        uid: 'en_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        templateId: tpl.id,
+        name: instanceName,
+        icon: tpl.icon,
+        hpMax: tpl.hp, hpCur: tpl.hp,
+        strMax: tpl.str, strCur: tpl.str,
+        dexMax: tpl.dex, dexCur: tpl.dex,
+        wilMax: tpl.wil, wilCur: tpl.wil,
+        armour: tpl.armour,
+        attacks: JSON.parse(JSON.stringify(tpl.attacks)),
+        crit: tpl.crit,
+        special: tpl.special,
+        wants: tpl.wants,
+        status: 'Ativo',
+        targetPeerId: defaultTarget
+      };
+
+      activeEnemies.push(instance);
+      renderArena();
+      syncArenaToGuests();
+      saveState();
+      postEventToChat('system', `${tpl.icon} <strong>${escapeHTML(instanceName)}</strong> entrou em combate! (PR ${tpl.hp}, FOR ${tpl.str}, Armadura ${tpl.armour})`);
+      showToast(`${instanceName} entrou em cena!`);
+    }
+
+    function renderArena() {
+      const badge = document.getElementById('arena-count-badge');
+      if (badge) badge.textContent = activeEnemies.length;
+
+      updatePlayerTargetDropdown();
+
+      const container = document.getElementById('arena-list');
+      if (!container) return;
+
+      if (activeEnemies.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 text-center zine-sub border-2 border-dashed zine-border rounded-lg space-y-1">
+            <div class="text-xl">🌲</div>
+            <div class="font-zine font-bold text-xs">Nenhum inimigo na cena</div>
+            <p class="text-[11px] zine-muted">Clique em "+ Colocar na Cena" no Bestiário abaixo para iniciar o combate.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const playerTargets = getAllAvailablePlayerTargets();
+
+      container.innerHTML = activeEnemies.map(en => {
+        const isDown = en.strCur <= 0 || en.status !== 'Ativo';
+        const targetOptions = playerTargets.map(pt => {
+          const sel = pt.peerId === en.targetPeerId ? 'selected' : '';
+          return `<option value="${escapeHTML(pt.peerId)}" ${sel}>🐭 ${escapeHTML(pt.charName)} (${escapeHTML(pt.playerName)} • PR ${pt.hpCur}/${pt.hpMax}, Arm.${pt.armour})</option>`;
+        }).join('');
+
+        const atkButtons = en.attacks.map((a, idx) => `
+          <button onclick="rollEnemyAttackOnTarget('${en.uid}', ${idx})" class="zine-btn accent-strong px-2 py-1 text-[11px] font-mono-dice font-bold cursor-pointer" title="${escapeHTML(a.note || 'Ataca o Rato selecionado acima e desconta dano automaticamente')}">
+            ⚔️ ${escapeHTML(a.label)} (${escapeHTML(a.die)})
+          </button>
+        `).join('');
+
+        return `
+          <div class="p-2.5 rounded-lg zine-sub border-2 zine-border space-y-2 ${isDown ? 'opacity-65' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xl">${en.icon}</span>
+                <div>
+                  <input type="text" value="${escapeHTML(en.name)}" onchange="updateEnemyField('${en.uid}', 'name', this.value)" class="font-zine font-bold text-xs bg-transparent border-b border-dashed zine-border focus:outline-none w-36 sm:w-44" />
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="text-[10px] font-mono-dice font-bold px-1.5 py-0.2 rounded accent-soft border zine-border">🛡️ Arm. ${en.armour}</span>
+                    <select onchange="updateEnemyField('${en.uid}', 'status', this.value)" class="text-[10px] font-bold rounded px-1 py-0.2 border zine-border zine-sub">
+                      <option value="Ativo" ${en.status === 'Ativo' ? 'selected' : ''}>🟢 Ativo</option>
+                      <option value="Incapacitado" ${en.status === 'Incapacitado' ? 'selected' : ''}>🩸 Crítico / Caído</option>
+                      <option value="Fugiu" ${en.status === 'Fugiu' ? 'selected' : ''}>🏳️ Fugiu</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <button onclick="removeEnemy('${en.uid}')" class="text-xs font-bold zine-muted hover:text-rose-500 px-1.5 py-0.5 cursor-pointer" title="Remover da cena">✕</button>
+            </div>
+
+            <!-- Contadores de PR, FOR, DES, VON -->
+            <div class="grid grid-cols-4 gap-1 text-center font-mono-dice text-[11px]">
+              <div class="p-1 rounded border zine-border bg-black/5">
+                <span class="block text-[8px] font-bold zine-muted">PR (/${en.hpMax})</span>
+                <input type="number" value="${en.hpCur}" onchange="updateEnemyStat('${en.uid}', 'hpCur', this.value)" class="w-10 text-center font-bold accent-soft border zine-border rounded py-0.5 mt-0.5" />
+              </div>
+              <div class="p-1 rounded border zine-border bg-black/5">
+                <span class="block text-[8px] font-bold zine-muted">FOR (/${en.strMax})</span>
+                <input type="number" value="${en.strCur}" onchange="updateEnemyStat('${en.uid}', 'strCur', this.value)" class="w-10 text-center font-bold zine-sub border zine-border/60 rounded py-0.5 mt-0.5" />
+              </div>
+              <div class="p-1 rounded border zine-border bg-black/5">
+                <span class="block text-[8px] font-bold zine-muted">DES (/${en.dexMax})</span>
+                <input type="number" value="${en.dexCur}" onchange="updateEnemyStat('${en.uid}', 'dexCur', this.value)" class="w-10 text-center font-bold zine-sub border zine-border/60 rounded py-0.5 mt-0.5" />
+              </div>
+              <div class="p-1 rounded border zine-border bg-black/5">
+                <span class="block text-[8px] font-bold zine-muted">VON (/${en.wilMax})</span>
+                <input type="number" value="${en.wilCur}" onchange="updateEnemyStat('${en.uid}', 'wilCur', this.value)" class="w-10 text-center font-bold zine-sub border zine-border/60 rounded py-0.5 mt-0.5" />
+              </div>
+            </div>
+
+            <!-- Seletor de Alvo (Qual Rato o Monstro vai Atacar) -->
+            <div class="p-1.5 rounded accent-soft border zine-border flex items-center gap-1.5 text-[11px]">
+              <span class="font-bold text-accent-dark shrink-0">🎯 Alvo:</span>
+              <select onchange="updateEnemyField('${en.uid}', 'targetPeerId', this.value)" class="flex-1 min-w-0 zine-sub border zine-border rounded px-1.5 py-0.5 font-bold">
+                ${targetOptions}
+              </select>
+            </div>
+
+            <!-- Botões de Ataque Direto no Alvo + Testes de Atributo -->
+            <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed zine-border/40">
+              ${atkButtons}
+              <button onclick="rollEnemySave('${en.uid}', 'FOR', 'strCur')" class="zine-btn zine-sub px-1.5 py-1 text-[10px] font-mono-dice font-bold cursor-pointer">FOR</button>
+              <button onclick="rollEnemySave('${en.uid}', 'DES', 'dexCur')" class="zine-btn zine-sub px-1.5 py-1 text-[10px] font-mono-dice font-bold cursor-pointer">DES</button>
+              <button onclick="rollEnemySave('${en.uid}', 'VON (Moral)', 'wilCur')" class="zine-btn zine-sub px-1.5 py-1 text-[10px] font-mono-dice font-bold cursor-pointer">🏳️ VON</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePlayerTargetDropdown() {
+      const select = document.getElementById('player-combat-target');
+      if (!select) return;
+
+      const aliveEnemies = activeEnemies.filter(e => e.status === 'Ativo' && e.strCur > 0);
+      if (aliveEnemies.length === 0) {
+        select.innerHTML = `<option value="">Nenhum inimigo ativo em combate</option>`;
+        selectedPlayerTargetUid = '';
+        return;
+      }
+
+      if (!aliveEnemies.some(e => e.uid === selectedPlayerTargetUid)) {
+        selectedPlayerTargetUid = aliveEnemies[0].uid;
+      }
+
+      select.innerHTML = `<option value="">Sem alvo (apenas rolar dado no chat)</option>` +
+        aliveEnemies.map(en => {
+          const sel = en.uid === selectedPlayerTargetUid ? 'selected' : '';
+          return `<option value="${escapeHTML(en.uid)}" ${sel}>${en.icon} ${escapeHTML(en.name)} (PR ${en.hpCur}/${en.hpMax} • FOR ${en.strCur} • Arm. ${en.armour})</option>`;
+        }).join('');
+    }
+
+    /* -----------------------------------------------------------------------
+       4.1 ATAQUE DO MONSTRO CONTRA O JOGADOR ALVO (DESCONTA PR -> ATRIBUTOS)
+    ----------------------------------------------------------------------- */
+    function rollEnemyAttackOnTarget(uid, atkIdx) {
+      if (!canControlOracle()) return;
+      playSound('sword');
+      const en = activeEnemies.find(e => e.uid === uid);
+      if (!en || !en.attacks[atkIdx]) return;
+
+      const atk = en.attacks[atkIdx];
+      const sides = parseInt(atk.die.replace('d', ''), 10) || 6;
+      const rawDmg = Math.floor(Math.random() * sides) + 1;
+      const targetPeerId = en.targetPeerId || ((peer && peer.id) ? peer.id : 'local_host');
+      const targetStat = atk.targetStat || 'strCur'; // 'strCur' | 'dexCur' | 'wilCur'
+
+      const myPeerId = (peer && peer.id) ? peer.id : 'local_host';
+      if (targetPeerId === myPeerId || targetPeerId === 'local_host') {
+        // O próprio Anfitrião/Solo é o alvo
+        applyIncomingDamageToLocalMouse({
+          attackerName: `${en.icon} ${en.name}`,
+          attackLabel: `${atk.label} (${atk.die})`,
+          rawDmg,
+          targetStat,
+          specialCrit: en.crit || ''
+        });
+      } else {
+        // Envia pacote de dano automático para o Jogador convidado via PeerJS
+        const targetInfo = connectedPlayers[targetPeerId];
+        const targetLabel = targetInfo ? `${targetInfo.charName} (${targetInfo.name})` : 'Rato';
+        showToast(`Ataque enviado para ${targetLabel}!`);
+        broadcastPacket({
+          type: 'apply_damage_to_player',
+          targetPeerId,
+          attackerName: `${en.icon} ${en.name}`,
+          attackLabel: `${atk.label} (${atk.die})`,
+          rawDmg,
+          targetStat,
+          specialCrit: en.crit || ''
+        });
+      }
+    }
+
+    function applyIncomingDamageToLocalMouse({ attackerName, attackLabel, rawDmg, targetStat, specialCrit }) {
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      const armour = getLocalEquippedArmour();
+      const netDmg = Math.max(0, rawDmg - armour);
+
+      if (netDmg === 0) {
+        const blockMsg = `🛡️ <strong>${escapeHTML(attackerName)}</strong> atacou <strong>${escapeHTML(charName)}</strong> com <strong>${escapeHTML(attackLabel)}</strong> (rolou <strong>${rawDmg}</strong>), mas a <strong>Armadura (${armour})</strong> absorveu todo o impacto!`;
+        postEventToChat('roll', blockMsg);
+        return;
+      }
+
+      const hpCurEl = document.getElementById('hp-cur');
+      let hpCur = parseInt(hpCurEl.value || '0', 10);
+      let remaining = netDmg;
+      let hpLost = 0;
+
+      if (hpCur > 0) {
+        hpLost = Math.min(hpCur, remaining);
+        hpCur -= hpLost;
+        remaining -= hpLost;
+        hpCurEl.value = hpCur;
+      }
+
+      const statInputId = targetStat === 'dexCur' ? 'dex-cur' : (targetStat === 'wilCur' ? 'wil-cur' : 'str-cur');
+      const statLabel = targetStat === 'dexCur' ? 'DES' : (targetStat === 'wilCur' ? 'VON' : 'FOR');
+      let critText = '';
+
+      if (remaining > 0) {
+        const attrEl = document.getElementById(statInputId);
+        const oldAttr = parseInt(attrEl.value || '0', 10);
+        const newAttr = Math.max(0, oldAttr - remaining);
+        attrEl.value = newAttr;
+
+        const saveRoll = Math.floor(Math.random() * 20) + 1;
+        const passed = saveRoll <= newAttr;
+
+        if (newAttr <= 0) {
+          critText = `<div class="mt-1 p-1.5 rounded bg-rose-200 text-rose-950 font-bold">💀 ${statLabel} chegou a 0! <strong>${escapeHTML(charName)}</strong> caiu morto ou fora de combate!</div>`;
+        } else if (!passed) {
+          addConditionAutomatically('Ferido', 'Desvantagem FOR/DES • Descanso Completo');
+          const customCrit = specialCrit ? ` <em>(${escapeHTML(specialCrit)})</em>` : ' Ganhou a Condição <strong>Ferido</strong> e está incapacitado!';
+          critText = `<div class="mt-1 p-1.5 rounded bg-rose-200 text-rose-950 font-bold">🩸 Falhou no Teste de ${statLabel} (d20=${saveRoll} > ${newAttr})! Sofreu <strong>DANO CRÍTICO</strong>!${customCrit}</div>`;
+        } else {
+          critText = `<div class="mt-1 text-amber-600 font-bold">⚠️ Sofreu ${remaining} de dano em <strong>${statLabel}</strong> (atual: ${newAttr}), mas passou no Teste de ${statLabel} (d20=${saveRoll} ≤ ${newAttr}) e segue de pé!</div>`;
+        }
+      }
+
+      onCharacterChanged();
+
+      const armourNote = armour > 0 ? ` (${rawDmg} bruto - ${armour} Armadura)` : '';
+      const summary = `💥 <strong>${escapeHTML(attackerName)}</strong> atacou <strong>${escapeHTML(charName)}</strong> com <strong>${escapeHTML(attackLabel)}</strong> e causou <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-strong">${netDmg} de dano</span>${armourNote}! PR: <strong>${hpCur}</strong> • ${statLabel}: <strong>${document.getElementById(statInputId).value}</strong>.${critText}`;
+      postEventToChat('roll', summary);
+      showToast(`Você sofreu ${netDmg} de dano de ${attackerName}!`);
+    }
+
+    function addConditionAutomatically(condName, condDesc) {
+      const emptySlot = inventorySlots.findIndex((s, idx) => idx < 10 && s === null);
+      if (emptySlot !== -1) {
+        inventorySlots[emptySlot] = {
+          name: condName,
+          desc: condDesc,
+          size: 1,
+          itemType: 'condition',
+          die: '',
+          maxDots: 0,
+          usedDots: 0
+        };
+        renderInventory();
+        saveState();
+      }
+    }
+
+    function getLocalEquippedArmour() {
+      let totalDef = 0;
+      for (let i = 0; i < 4; i++) {
+        const it = inventorySlots[i];
+        if (it && it.itemType === 'armor') {
+          const match = (it.desc || '').match(/(\d+)\s*def/i);
+          totalDef += match ? parseInt(match[1], 10) : 1;
+        }
+      }
+      return totalDef;
+    }
+
+    /* -----------------------------------------------------------------------
+       4.2 APLICAÇÃO DE DANO DO JOGADOR EM UM MONSTRO ALVO
+    ----------------------------------------------------------------------- */
+    function processDamageOnEnemy(enemyUid, rawDmg, attackerCharName, weaponName, modeLabel, dieStr) {
+      const en = activeEnemies.find(e => e.uid === enemyUid);
+      if (!en) return;
+
+      const netDmg = Math.max(0, rawDmg - en.armour);
+      if (netDmg === 0) {
+        const msg = `⚔️ <strong>${escapeHTML(attackerCharName)}</strong> atacou <strong>${en.icon} ${escapeHTML(en.name)}</strong> com <strong>${escapeHTML(weaponName)}</strong> (${modeLabel} • ${dieStr} = <strong>${rawDmg}</strong>), mas a <strong>Armadura (${en.armour})</strong> bloqueou todo o dano!`;
+        postEventToChat('roll', msg);
+        return;
+      }
+
+      let remaining = netDmg;
+      if (en.hpCur > 0) {
+        const hpLost = Math.min(en.hpCur, remaining);
+        en.hpCur -= hpLost;
+        remaining -= hpLost;
+      }
+
+      let critAlert = '';
+      if (remaining > 0) {
+        en.strCur = Math.max(0, en.strCur - remaining);
+        const saveRoll = Math.floor(Math.random() * 20) + 1;
+        const passed = saveRoll <= en.strCur;
+
+        if (en.strCur <= 0) {
+          en.status = 'Incapacitado';
+          critAlert = `<div class="mt-1 p-1.5 rounded bg-emerald-200 text-emerald-950 font-bold">💀 FOR chegou a 0! <strong>${escapeHTML(en.name)}</strong> foi derrotado!</div>`;
+        } else if (!passed) {
+          en.status = 'Incapacitado';
+          critAlert = `<div class="mt-1 p-1.5 rounded bg-emerald-200 text-emerald-950 font-bold">🩸 Falhou no Teste de FOR (d20=${saveRoll} > ${en.strCur})! <strong>${escapeHTML(en.name)}</strong> sofreu DANO CRÍTICO e caiu incapacitado!</div>`;
+        } else {
+          critAlert = `<div class="mt-1 text-amber-600 font-bold">⚠️ Passou no Teste de FOR (d20=${saveRoll} ≤ ${en.strCur}) e continua lutando!</div>`;
+        }
+      }
+
+      renderArena();
+      syncArenaToGuests();
+      saveState();
+
+      const armourNote = en.armour > 0 ? ` (${rawDmg} bruto - ${en.armour} Armadura)` : '';
+      const msg = `⚔️ <strong>${escapeHTML(attackerCharName)}</strong> atacou <strong>${en.icon} ${escapeHTML(en.name)}</strong> com <strong>${escapeHTML(weaponName)}</strong> (${modeLabel} • ${dieStr}) e causou <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-strong">${netDmg} de dano</span>${armourNote}! (${escapeHTML(en.name)}: PR ${en.hpCur}/${en.hpMax} • FOR ${en.strCur}/${en.strMax})${critAlert}`;
+      postEventToChat('roll', msg);
+    }
+
+    function rollEnemySave(uid, label, statKey) {
+      if (!canControlOracle()) return;
+      playSound('dice');
+      const en = activeEnemies.find(e => e.uid === uid);
+      if (!en) return;
+      const target = en[statKey];
+      const roll = Math.floor(Math.random() * 20) + 1;
+      const ok = roll <= target;
+      const badge = ok
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-bold">SUCESSO</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 font-bold">FALHA</span>`;
+      postEventToChat('roll', `🎲 ${en.icon} <strong>${escapeHTML(en.name)}</strong> testou <strong>${label} (${target})</strong>: rolou <strong>${roll}</strong> → ${badge}`);
+    }
+
+    function rollAllEnemiesInitiative() {
+      if (!canControlOracle()) return;
+      if (activeEnemies.length === 0) {
+        showToast('Adicione pelo menos 1 inimigo à cena primeiro.');
+        return;
+      }
+      playSound('dice');
+      const lines = activeEnemies.filter(e => e.status === 'Ativo').map(en => {
+        const r = Math.floor(Math.random() * 20) + 1;
+        const fast = r <= en.dexCur;
+        return `• ${en.icon} <strong>${escapeHTML(en.name)}</strong> (DES ${en.dexCur}): d20=${r} → ${fast ? '<strong>Age ANTES dos ratos!</strong>' : 'Age depois'}`;
+      });
+      postEventToChat('roll', `⚡ <strong>Iniciativa dos Inimigos (Teste de DES):</strong><br>${lines.join('<br>')}`);
+    }
+
+    function updateEnemyField(uid, field, val) {
+      if (!canControlOracle()) return;
+      const en = activeEnemies.find(e => e.uid === uid);
+      if (!en) return;
+      en[field] = val;
+      renderArena();
+      syncArenaToGuests();
+      saveState();
+    }
+
+    function updateEnemyStat(uid, field, val) {
+      if (!canControlOracle()) return;
+      const en = activeEnemies.find(e => e.uid === uid);
+      if (!en) return;
+      en[field] = Math.max(0, parseInt(val || '0', 10));
+      renderArena();
+      syncArenaToGuests();
+      saveState();
+    }
+
+    function removeEnemy(uid) {
+      if (!canControlOracle()) return;
+      activeEnemies = activeEnemies.filter(e => e.uid !== uid);
+      renderArena();
+      syncArenaToGuests();
+      saveState();
+    }
+
+    function clearArena() {
+      if (!canControlOracle()) return;
+      activeEnemies = [];
+      renderArena();
+      syncArenaToGuests();
+      saveState();
+    }
+
+    function syncArenaToGuests() {
+      if (peer && isHost) {
+        broadcastPacket({ type: 'arena_sync', activeEnemies });
+      }
+    }
+
+    function openCustomEnemyModal() {
+      document.getElementById('ce-name').value = '';
+      document.getElementById('ce-atk2').value = '';
+      document.getElementById('ce-crit').value = '';
+      document.getElementById('ce-wants').value = '';
+      toggleModal('custom-enemy-modal', true);
+    }
+
+    function saveCustomEnemy(e) {
+      e.preventDefault();
+      const name = document.getElementById('ce-name').value.trim();
+      const icon = document.getElementById('ce-icon').value.trim() || '🐾';
+      const hp = parseInt(document.getElementById('ce-hp').value || '6', 10);
+      const str = parseInt(document.getElementById('ce-str').value || '10', 10);
+      const dex = parseInt(document.getElementById('ce-dex').value || '10', 10);
+      const wil = parseInt(document.getElementById('ce-wil').value || '10', 10);
+      const armour = parseInt(document.getElementById('ce-armour').value || '0', 10);
+      const atk1Raw = document.getElementById('ce-atk1').value.trim();
+      const atk2Raw = document.getElementById('ce-atk2').value.trim();
+      const crit = document.getElementById('ce-crit').value.trim();
+      const wants = document.getElementById('ce-wants').value.trim() || 'Proteger seu território.';
+
+      const parseAtk = (s) => {
+        const m = s.match(/(d\d+)/i);
+        const die = m ? m[1].toLowerCase() : 'd6';
+        const label = s.replace(m ? m[0] : '', '').trim() || 'Ataque';
+        return { label, die, targetStat: 'strCur', note: '' };
+      };
+
+      const attacks = [parseAtk(atk1Raw)];
+      if (atk2Raw) attacks.push(parseAtk(atk2Raw));
+
+      const id = 'custom_' + Date.now();
+      customTemplates.unshift({
+        id, name, icon, category: 'predator', scale: 'Customizado',
+        hp, str, dex, wil, armour, attacks, crit, special: '', wants,
+        variantTitle: '', variants: []
+      });
+
+      renderBestiary();
+      spawnEnemy(id);
+      toggleModal('custom-enemy-modal', false);
+    }
+
+    /* -----------------------------------------------------------------------
+       5. GERADOR OFICIAL DE RATO (TABELAS DO PDF PÁGS. 6-7)
+    ----------------------------------------------------------------------- */
+    const BACKGROUNDS_TABLE = {
+      "1-1": ["Cobaia", "Feitiço: Míssil Mágico", "Capa de Chumbo (Arm. Pesada)"],
+      "1-2": ["Forrageador de cozinha", "Escudo e Gibão (Arm. Leve)", "Panelas"],
+      "1-3": ["Rato de gaiola", "Feitiço: Ser Entendido", "Garrafa de leite"],
+      "1-4": ["Bruxa de Sebe", "Feitiço: Cura", "Vara de incenso"],
+      "1-5": ["Coureiro", "Escudo e Gibão (Arm. Leve)", "Tesoura de tosquear"],
+      "1-6": ["Valentão de rua", "Adaga (Leve)", "Cantil de café"],
+      "2-1": ["Sacerdote mendicante", "Feitiço: Restaurar", "Símbolo sagrado"],
+      "2-2": ["Pastor de besouros", "Ajudante: Besouro Leal", "Vara, 15 cm"],
+      "2-3": ["Cervejeiro", "Ajudante: Tocheiro Bêbado", "Barril pequeno de cerveja"],
+      "2-4": ["Rato pescador", "Rede", "Agulha (Leve)"],
+      "2-5": ["Ferreiro", "Martelo (Médio)", "Lima de metal"],
+      "2-6": ["Arameiro", "Fio, carretel", "Lanterna elétrica"],
+      "3-1": ["Lenhador", "Machado (Médio)", "Barbante, rolo"],
+      "3-2": ["Cultista de morcegos", "Feitiço: Escuridão", "Saco de dentes de morcego"],
+      "3-3": ["Mineiro de estanho", "Picareta (Média)", "Lanterna"],
+      "3-4": ["Coletor de lixo", "Gancho de lixo (Pesado)", "Espelho"],
+      "3-5": ["Escalador de muros", "Anzol", "Linha, carretel"],
+      "3-6": ["Mercador", "Ajudante: Ratazana de Carga", "Promissória de 20g de Aristorato"],
+      "4-1": ["Tripulante de jangada", "Martelo (Médio)", "Estacas de madeira"],
+      "4-2": ["Pastor de vermes", "Vara, 15 cm", "Sabão"],
+      "4-3": ["Montador de pardal", "Anzol", "Óculos de proteção"],
+      "4-4": ["Guia de esgoto", "Lima de metal", "Linha, carretel"],
+      "4-5": ["Guarda de prisão", "Corrente, 15 cm", "Lança (Pesada)"],
+      "4-6": ["Fazendeiro de fungos", "Cogumelo seco (ração)", "Máscara contra esporos"],
+      "5-1": ["Construtor de barragem", "Pá", "Estacas de madeira"],
+      "5-2": ["Cartógrafo", "Pena e tinta", "Bússola"],
+      "5-3": ["Ladrão de ratoeira", "Bloco de queijo", "Cola"],
+      "5-4": ["Vagabundo", "Barraca", "Mapa do tesouro, duvidoso"],
+      "5-5": ["Lavrador", "Lança (Pesada)", "Apito"],
+      "5-6": ["Mensageiro", "Saco de dormir", "Documentos, selados"],
+      "6-1": ["Trovador", "Instrumento musical", "Kit de disfarce"],
+      "6-2": ["Apostador", "Conjunto de dados viciados", "Espelho"],
+      "6-3": ["Seringueiro", "Balde", "Estacas de madeira"],
+      "6-4": ["Apicultor", "Pote de mel", "Rede"],
+      "6-5": ["Bibliotecário", "Pedaço de livro obscuro", "Pena e tinta"],
+      "6-6": ["Aristorato pobre", "Chapéu de feltro", "Perfume"]
+    };
+
+    const FIRST_NAMES = ["Ada", "Ágata", "Alecrina", "Avelã", "Beladona", "Bri", "Calêndula", "Canela", "Cereja", "Dália", "Esmeralda", "Íris", "Junípera", "Lavanda", "Magnólia", "Margarida", "Mirtila", "Opala", "Papoula", "Pérola", "Pimenta", "Urze", "Violeta", "Acácio", "Aldo", "Ambrósio", "Anísio", "Azedinho", "Bardano", "Bétulo", "Boldo", "Chicória", "Conrado", "Cupim", "Edmundo", "Endro", "Ernesto", "Espinheiro", "Estragão", "Funcho", "Girassol", "Horácio", "Jasper", "Joaquim", "Louro", "Manjericão", "Manteiga", "Orelhudo", "Ripchip", "Sorveiro"];
+    const LAST_NAMES = ["Bodespinha", "Branco", "Caisemente", "Espinho", "Fazedor", "Forte", "Grande", "Graum", "Iscador", "Larinverna", "Larverano", "Manteiglobo", "Metade", "Montacervo", "Neves", "Perigo", "Preto", "Sagaz", "Subagato", "Tunelador"];
+    const SIGNS = ["Estrela (Corajoso / Imprudente)", "Roda (Trabalhador / Sem imaginação)", "Bolota (Curioso / Teimoso)", "Tempestade (Generoso / Raivoso)", "Lua (Sábio / Misterioso)", "Mãe (Protetor / Ansioso)"];
+    const COAT_COLORS = ["Chocolate", "Preto", "Branco", "Caramelo", "Cinza", "Azulado"];
+    const COAT_PATTERNS = ["Uniforme", "Tigrado", "Desigual", "Listrado", "Marmorizado", "Pintado"];
+    const DETAILS = ["Cicatrizes no corpo", "Corpulento", "Esquelético", "Esguio", "Pequenino", "Enorme", "Pintura de guerra", "Roupas estrangeiras", "Roupas elegantes", "Roupas remendadas", "Roupas da moda", "Sem uma orelha", "Rosto delicado", "Pelagem aparada", "Tranças", "Olhos muito pretos", "Tapa-olho", "Olhos brilhantes", "Cauda cortada", "Cauda em gancho"];
+    const STARTER_WEAPONS = [
+      { name: "Adaga (Leve)", desc: "Pata principal/outra", size: 1, itemType: "weapon", die: "d6" },
+      { name: "Agulha (Leve)", desc: "Pata principal/outra", size: 1, itemType: "weapon", die: "d6" },
+      { name: "Espada (Média)", desc: "d6 (1 pata) / d8 (2 patas)", size: 1, itemType: "weapon", die: "d6" },
+      { name: "Machado (Médio)", desc: "d6 (1 pata) / d8 (2 patas)", size: 1, itemType: "weapon", die: "d6" },
+      { name: "Arco (Longo)", desc: "Ambas as patas", size: 2, itemType: "weapon", die: "d8" },
+      { name: "Lança (Pesada)", desc: "Ambas as patas", size: 2, itemType: "weapon", die: "d10" }
+    ];
+
+    function classifyAutoItem(label, bgName) {
+      const low = label.toLowerCase();
+      if (low.includes('feitiço')) return { name: label, desc: `Tabuleta de ${bgName}`, size: 1, itemType: 'spell', die: 'd6', maxDots: 3, usedDots: 0 };
+      if (low.includes('arm.') || low.includes('escudo') || low.includes('capa de chumbo')) return { name: label, desc: `1 def • ${bgName}`, size: 2, itemType: 'armor', die: '', maxDots: 3, usedDots: 0 };
+      if (low.includes('adaga') || low.includes('agulha')) return { name: label, desc: 'Arma Leve', size: 1, itemType: 'weapon', die: 'd6', maxDots: 3, usedDots: 0 };
+      if (low.includes('martelo') || low.includes('machado') || low.includes('picareta')) return { name: label, desc: 'Arma Média (d6/d8)', size: 1, itemType: 'weapon', die: 'd6', maxDots: 3, usedDots: 0 };
+      if (low.includes('gancho') || low.includes('lança')) return { name: label, desc: 'Arma Pesada (2 patas)', size: 2, itemType: 'weapon', die: 'd10', maxDots: 3, usedDots: 0 };
+      return { name: label, desc: `Item de ${bgName}`, size: 1, itemType: 'utility', die: '', maxDots: low.includes('elétrica') ? 6 : 3, usedDots: 0 };
+    }
+
+    function roll3d6Keep2() {
+      const rolls = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1).sort((a, b) => b - a);
+      return rolls[0] + rolls[1];
+    }
+
+    function generateRandomMouse() {
+      playSound('dice');
+      const str = roll3d6Keep2();
+      const dex = roll3d6Keep2();
+      const wil = roll3d6Keep2();
+      const hp = Math.floor(Math.random() * 6) + 1;
+      const pips = Math.floor(Math.random() * 6) + 1;
+
+      const bgEntry = BACKGROUNDS_TABLE[`${hp}-${pips}`];
+      const name = `${FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)]} ${LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)]}`;
+      const sign = SIGNS[Math.floor(Math.random() * SIGNS.length)];
+      const coat = `${COAT_COLORS[Math.floor(Math.random() * COAT_COLORS.length)]} ${COAT_PATTERNS[Math.floor(Math.random() * COAT_PATTERNS.length)]}`;
+      const look = DETAILS[Math.floor(Math.random() * DETAILS.length)];
+      const weapon = STARTER_WEAPONS[Math.floor(Math.random() * STARTER_WEAPONS.length)];
+
+      document.getElementById('char-name').value = name;
+      document.getElementById('char-bg').value = bgEntry[0];
+      document.getElementById('char-sign').value = sign;
+      document.getElementById('char-coat').value = coat;
+      document.getElementById('char-look').value = look;
+
+      document.getElementById('str-max').value = str;
+      document.getElementById('str-cur').value = str;
+      document.getElementById('dex-max').value = dex;
+      document.getElementById('dex-cur').value = dex;
+      document.getElementById('wil-max').value = wil;
+      document.getElementById('wil-cur').value = wil;
+
+      document.getElementById('hp-max').value = hp;
+      document.getElementById('hp-cur').value = hp;
+      document.getElementById('char-pips').value = pips;
+      document.getElementById('char-lvl').value = 1;
+      document.getElementById('char-xp').value = 0;
+
+      inventorySlots = new Array(11).fill(null);
+      inventorySlots[0] = { name: weapon.name, desc: weapon.desc, size: weapon.size, itemType: 'weapon', die: weapon.die, maxDots: 3, usedDots: 0 };
+      inventorySlots[1] = { name: 'Tochas', desc: 'Luz • Marca uso a cada 6 Turnos', size: 1, itemType: 'utility', die: '', maxDots: 3, usedDots: 0 };
+      inventorySlots[4] = { name: 'Rações', desc: 'Comida • Cura PR no Descanso Longo', size: 1, itemType: 'utility', die: '', maxDots: 3, usedDots: 0 };
+      inventorySlots[5] = classifyAutoItem(bgEntry[1], bgEntry[0]);
+      inventorySlots[6] = classifyAutoItem(bgEntry[2], bgEntry[0]);
+
+      renderInventory();
+      checkPipsWarning();
+      onCharacterChanged();
+
+      const summary = `🐭 Novo rato gerado: <strong>${name}</strong> (${bgEntry[0]}) — FOR ${str}, DES ${dex}, VON ${wil}, PR ${hp}, ${pips}g.`;
+      postEventToChat('system', summary);
+      showToast(`Rato ${name} criado!`);
+    }
+
+    /* -----------------------------------------------------------------------
+       6. INVENTÁRIO VISUAL & ATAQUES DO JOGADOR (COM MIRA NOS INIMIGOS)
+    ----------------------------------------------------------------------- */
+    const SLOT_LABELS = [
+      "Pata Principal", "Outra Pata", "Corpo 1", "Corpo 2",
+      "Bolsa 1", "Bolsa 2", "Bolsa 3", "Bolsa 4", "Bolsa 5", "Bolsa 6",
+      "Bravura (Ignora Condição)"
+    ];
+
+    function renderInventory() {
+      let totalSpaces = 0;
+
+      for (let i = 0; i < 11; i++) {
+        const container = document.getElementById(`slot-${i}`);
+        if (!container) continue;
+        const item = inventorySlots[i];
+
+        if (item && i < 10) {
+          totalSpaces += Number(item.size || 1);
+        }
+
+        if (!item) {
+          container.innerHTML = `
+            <div onclick="openItemModal(${i})" class="zine-card-slot min-h-[82px] p-2 flex flex-col items-center justify-center text-center cursor-pointer hover:accent-soft/60 group">
+              <span class="text-[10px] font-bold uppercase zine-muted">${SLOT_LABELS[i]}</span>
+              <span class="text-xs zine-muted mt-0.5">+ Adicionar</span>
+            </div>
+          `;
+        } else {
+          const isCond = item.itemType === 'condition' || item.isCond;
+          let dotsHTML = '';
+          for (let d = 0; d < (item.maxDots || 0); d++) {
+            const isUsed = d < (item.usedDots || 0);
+            dotsHTML += `<span onclick="toggleItemDot(${i}, ${d})" class="usage-dot ${isUsed ? 'used' : ''}" title="Marcar/desmarcar ponto de uso"></span>`;
+          }
+
+          let actionButtonsHTML = '';
+          if (item.itemType === 'weapon') {
+            const die = item.die || 'd6';
+            actionButtonsHTML = `
+              <div class="flex flex-wrap items-center gap-1 mt-1.5 pt-1.5 border-t border-dashed zine-border/40">
+                <button onclick="rollWeaponAttack(${i}, 'normal')" class="zine-btn accent-strong px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer" title="Atacar alvo na mira com ${die}">⚔️ ${die}</button>
+                <button onclick="rollWeaponAttack(${i}, 'enhanced')" class="zine-btn accent-soft px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer" title="Ataque Melhorado (d12)">d12</button>
+                <button onclick="rollWeaponAttack(${i}, 'impaired')" class="zine-btn zine-sub px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer" title="Ataque Prejudicado (d4)">d4</button>
+                <button onclick="rollItemWear(${i})" class="zine-btn zine-sub px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer ml-auto" title="Rolar d6 pós-combate: em 4-6 marca desgaste">🎲 Uso</button>
+              </div>
+            `;
+          } else if (item.itemType === 'spell') {
+            actionButtonsHTML = `
+              <div class="flex flex-wrap items-center gap-1 mt-1.5 pt-1.5 border-t border-dashed zine-border/40">
+                <span class="text-[9px] font-bold zine-muted">Poder:</span>
+                <button onclick="castItemSpell(${i}, 1)" class="zine-btn accent-strong px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer">1d6</button>
+                <button onclick="castItemSpell(${i}, 2)" class="zine-btn accent-strong px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer">2d6</button>
+                <button onclick="castItemSpell(${i}, 3)" class="zine-btn accent-strong px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer">3d6</button>
+              </div>
+            `;
+          } else if (!isCond && (item.maxDots || 0) > 0) {
+            actionButtonsHTML = `
+              <div class="flex items-center justify-end gap-1 mt-1.5 pt-1 border-t border-dashed zine-border/40">
+                <button onclick="rollItemWear(${i})" class="zine-btn zine-sub px-1.5 py-0.5 text-[10px] font-mono-dice font-bold cursor-pointer">🎲 Desgaste (d6)</button>
+              </div>
+            `;
+          }
+
+          container.innerHTML = `
+            <div class="zine-card-slot filled ${isCond ? 'condition' : ''} min-h-[82px] p-2 flex flex-col justify-between relative">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <span class="font-bold text-xs leading-tight">
+                    ${isCond ? '⚠️ ' : ''}${escapeHTML(item.name)}
+                    ${item.size > 1 ? '<span class="text-[9px] px-1 rounded bg-amber-300 text-amber-950 font-bold ml-1">2 esp.</span>' : ''}
+                  </span>
+                  <button onclick="removeItem(${i})" class="text-[11px] font-bold zine-muted hover:text-rose-500 leading-none cursor-pointer px-1" title="Remover item">✕</button>
+                </div>
+                <div class="text-[10px] zine-muted leading-tight mt-0.5">${escapeHTML(item.desc || '')}</div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between pt-1">
+                  <div class="flex items-center gap-1">${dotsHTML}</div>
+                  <span class="text-[9px] font-mono-dice uppercase zine-muted">${SLOT_LABELS[i].split(' ')[0]}</span>
+                </div>
+                ${actionButtonsHTML}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const badge = document.getElementById('encumbrance-badge');
+      const alertBox = document.getElementById('encumbered-alert');
+      badge.textContent = `Carga: ${totalSpaces}/10`;
+      if (totalSpaces > 10) {
+        badge.classList.add('bg-rose-200', 'text-rose-950', 'border-rose-700');
+        alertBox.classList.remove('hidden');
+      } else {
+        badge.classList.remove('bg-rose-200', 'text-rose-950', 'border-rose-700');
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function rollWeaponAttack(slotIdx, mode) {
+      playSound('sword');
+      const item = inventorySlots[slotIdx];
+      if (!item) return;
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      let dieStr = item.die || 'd6';
+      let labelMode = 'Normal';
+
+      if (mode === 'enhanced') {
+        dieStr = 'd12';
+        labelMode = 'Melhorado';
+      } else if (mode === 'impaired') {
+        dieStr = 'd4';
+        labelMode = 'Prejudicado';
+      }
+
+      const sides = parseInt(dieStr.replace('d', ''), 10) || 6;
+      const dmg = Math.floor(Math.random() * sides) + 1;
+      const targetUid = document.getElementById('player-combat-target')?.value || '';
+
+      if (targetUid && activeEnemies.some(e => e.uid === targetUid)) {
+        if (canControlOracle()) {
+          // Host ou Solo aplica o dano diretamente no monstro
+          processDamageOnEnemy(targetUid, dmg, charName, item.name, labelMode, dieStr);
+        } else {
+          // Convidado envia o ataque direcionado ao Host para descontar do monstro e anunciar a todos
+          broadcastPacket({
+            type: 'player_attack_enemy',
+            enemyUid: targetUid,
+            rawDmg: dmg,
+            attackerCharName: charName,
+            weaponName: item.name,
+            modeLabel: labelMode,
+            dieStr
+          });
+          showToast(`Ataque (${dmg}) enviado contra o alvo!`);
+        }
+      } else {
+        const msg = `⚔️ <strong>${escapeHTML(charName)}</strong> atacou com <strong>${escapeHTML(item.name)}</strong> (${labelMode} • ${dieStr}): causou <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-strong">${dmg} de dano</span>! <span class="text-[10px] opacity-80">(Subtraia a Armadura do alvo)</span>`;
+        postEventToChat('roll', msg);
+      }
+    }
+
+    function rollItemWear(slotIdx) {
+      playSound('dice');
+      const item = inventorySlots[slotIdx];
+      if (!item) return;
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const woreOut = roll >= 4;
+
+      let statusNote = `<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-bold">Intacto (1-3)</span>`;
+      if (woreOut) {
+        if ((item.maxDots || 0) > 0 && (item.usedDots || 0) < item.maxDots) {
+          item.usedDots = (item.usedDots || 0) + 1;
+          renderInventory();
+          saveState();
+        }
+        const depleted = item.usedDots >= item.maxDots;
+        statusNote = depleted
+          ? `<span class="px-1.5 py-0.5 rounded bg-rose-300 text-rose-950 font-bold">DESGASTOU & ESGOTOU! (${item.usedDots}/${item.maxDots})</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-bold">DESGASTOU! (${item.usedDots}/${item.maxDots} usos)</span>`;
+      }
+
+      const msg = `🎲 <strong>${escapeHTML(charName)}</strong> testou desgaste de <strong>${escapeHTML(item.name)}</strong> (1d6 = <strong>${roll}</strong>): ${statusNote}`;
+      postEventToChat('roll', msg);
+    }
+
+    function castItemSpell(slotIdx, power) {
+      playSound('oracle');
+      const item = inventorySlots[slotIdx];
+      if (!item) return;
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      const remaining = (item.maxDots || 3) - (item.usedDots || 0);
+
+      if (remaining <= 0) {
+        showToast('Este feitiço está esgotado! Cumpra o requisito de recarga.');
+        return;
+      }
+      const actualPower = Math.min(power, remaining);
+      const rolls = [];
+      let sum = 0;
+      let marks = 0;
+      let sixes = 0;
+
+      for (let i = 0; i < actualPower; i++) {
+        const r = Math.floor(Math.random() * 6) + 1;
+        rolls.push(r);
+        sum += r;
+        if (r >= 4) marks++;
+        if (r === 6) sixes++;
+      }
+
+      item.usedDots = Math.min(item.maxDots || 3, (item.usedDots || 0) + marks);
+      renderInventory();
+      saveState();
+
+      const backlash = sixes > 0
+        ? `<div class="mt-1 text-rose-700 font-bold">💥 Falha Mágica (${sixes}x '6'): sofra ${sixes}d6 de dano em VON e faça Teste de VON ou fique Drenado!</div>`
+        : '';
+
+      const msg = `✨ <strong>${escapeHTML(charName)}</strong> conjurou <strong>${escapeHTML(item.name)}</strong> (Poder ${actualPower} • [${rolls.join(', ')}]): <strong>[DADOS]=${actualPower}</strong>, <strong>[SOMA]=${sum}</strong>. Marcou ${marks} uso(s) (${item.usedDots}/${item.maxDots}).${backlash}`;
+      postEventToChat('roll', msg);
+    }
+
+    function toggleItemDot(slotIdx, dotIdx) {
+      playSound('scribble');
+      const item = inventorySlots[slotIdx];
+      if (!item) return;
+      if (item.usedDots === dotIdx + 1) item.usedDots = dotIdx;
+      else item.usedDots = dotIdx + 1;
+      renderInventory();
+      saveState();
+    }
+
+    function removeItem(slotIdx) {
+      playSound('scribble');
+      inventorySlots[slotIdx] = null;
+      renderInventory();
+      onCharacterChanged();
+    }
+
+    function openItemModal(slotIdx) {
+      let targetSlot = slotIdx;
+      if (targetSlot === null) {
+        targetSlot = inventorySlots.findIndex((s, idx) => idx < 10 && s === null);
+        if (targetSlot === -1) targetSlot = 4;
+      }
+      document.getElementById('item-slot-field').value = String(targetSlot);
+      document.getElementById('item-name-field').value = '';
+      document.getElementById('item-desc-field').value = '';
+      document.getElementById('item-size-field').value = '1';
+      document.getElementById('item-type-field').value = 'weapon';
+      document.getElementById('item-die-field').value = 'd6';
+      document.getElementById('item-dots-field').value = '3';
+      onItemTypeChange();
+      toggleModal('item-modal', true);
+    }
+
+    function onItemTypeChange() {
+      const t = document.getElementById('item-type-field').value;
+      const dieWrap = document.getElementById('weapon-die-wrapper');
+      if (t === 'weapon') dieWrap.classList.remove('opacity-40', 'pointer-events-none');
+      else dieWrap.classList.add('opacity-40', 'pointer-events-none');
+    }
+
+    function fillItemPreset(name, desc, size, itemType, die, maxDots) {
+      playSound('scribble');
+      document.getElementById('item-name-field').value = name;
+      document.getElementById('item-desc-field').value = desc;
+      document.getElementById('item-size-field').value = String(size);
+      document.getElementById('item-type-field').value = itemType;
+      if (die) document.getElementById('item-die-field').value = die;
+      document.getElementById('item-dots-field').value = String(maxDots);
+      onItemTypeChange();
+    }
+
+    function saveNewItem(e) {
+      e.preventDefault();
+      playSound('scribble');
+      const slot = parseInt(document.getElementById('item-slot-field').value, 10);
+      const name = document.getElementById('item-name-field').value.trim();
+      const desc = document.getElementById('item-desc-field').value.trim();
+      const size = parseInt(document.getElementById('item-size-field').value, 10);
+      const itemType = document.getElementById('item-type-field').value;
+      const die = document.getElementById('item-die-field').value;
+      const maxDots = parseInt(document.getElementById('item-dots-field').value, 10);
+
+      if (!name) return;
+      inventorySlots[slot] = { name, desc, size, itemType, die, maxDots, usedDots: 0 };
+      renderInventory();
+      onCharacterChanged();
+      toggleModal('item-modal', false);
+    }
+
+    function checkPipsWarning() {
+      const pips = parseInt(document.getElementById('char-pips').value || '0', 10);
+      const warn = document.getElementById('pips-warning');
+      if (pips > 250) warn.classList.remove('hidden');
+      else warn.classList.add('hidden');
+    }
+
+    function takeRest(type) {
+      playSound('dice');
+      const hpMax = parseInt(document.getElementById('hp-max').value || '1', 10);
+      const hpCurEl = document.getElementById('hp-cur');
+      const charName = document.getElementById('char-name').value || 'Rato';
+
+      if (type === 'short') {
+        const heal = Math.floor(Math.random() * 6) + 2;
+        const nextHp = Math.min(hpMax, parseInt(hpCurEl.value || '0', 10) + heal);
+        hpCurEl.value = nextHp;
+        postEventToChat('roll', `⛺ <strong>${escapeHTML(charName)}</strong> fez um <strong>Descanso Curto</strong> (1 Turno) e recuperou <strong>${heal} PR</strong> (Atual: ${nextHp}/${hpMax}).`);
+      } else if (type === 'long') {
+        hpCurEl.value = hpMax;
+        postEventToChat('roll', `🔥 <strong>${escapeHTML(charName)}</strong> fez um <strong>Descanso Longo</strong> (1 Vigília + 1 Ração) e restaurou todos os <strong>${hpMax} PR</strong>!`);
+      } else {
+        hpCurEl.value = hpMax;
+        document.getElementById('str-cur').value = document.getElementById('str-max').value;
+        document.getElementById('dex-cur').value = document.getElementById('dex-max').value;
+        document.getElementById('wil-cur').value = document.getElementById('wil-max').value;
+        postEventToChat('roll', `🏡 <strong>${escapeHTML(charName)}</strong> fez um <strong>Descanso Completo</strong> (1 semana no povoado) e restaurou todos os Atributos e PR!`);
+      }
+      onCharacterChanged();
+    }
+
+    /* -----------------------------------------------------------------------
+       7. ORÁCULO VRZZN (EXCLUSIVO DO ANFITRIÃO QUANDO EM SALA MULTIPLAYER)
+    ----------------------------------------------------------------------- */
+    const VRZZN_VERBS = [
+      "Despertar", "Ocultar", "Fragmentar", "Proteger", "Corromper", "Guiar",
+      "Atrair", "Banir", "Forjar", "Sussurrar", "Devastar", "Florescer",
+      "Aprisionar", "Revelar", "Tecelar", "Vagar", "Trair", "Purificar",
+      "Ecoar", "Submergir", "Ascender", "Consumir", "Vigiar", "Transformar"
+    ];
+
+    const VRZZN_NOUNS = [
+      "a Raiz Antiga", "o Eco Esquecido", "a Coroa de Ferrugem", "o Véu da Névoa",
+      "a Centelha Arcana", "o Juramento Quebrado", "a Sombra do Predador", "o Cristal Silencioso",
+      "a Trilha de Cinzas", "o Segredo Subterrâneo", "a Colheita Amaldiçoada", "o Portal Feérico",
+      "a Relíquia Humana", "o Pacto de Sangue", "a Canção do Vento", "o Abismo Húmido",
+      "a Chama Pálida", "o Labirinto de Ossos", "a Aliança Frágil", "o Olho que Vigia",
+      "a Maré Crescente", "o Fio do Destino", "o Veneno Doce", "a Fortaleza Caída"
+    ];
+
+    const VRZZN_TWISTS = [
+      "Uma terceira facção surge reivindicando o local ou o objeto!",
+      "Um recurso essencial (tocha, ração ou arma) entra em risco imediato.",
+      "O que parecia hostil revela uma vulnerabilidade ou pedido de ajuda.",
+      "O ambiente muda bruscamente (água sobe, teto cede ou névoa densa cai).",
+      "Um presságio claro de um predador maior (Gato, Coruja ou Cobra) aparece.",
+      "Um aliado ou PNJ conhecido tem ligação secreta com esta situação."
+    ];
+
+    function canControlOracle() {
+      return !peer || isHost;
+    }
+
+    function updateRolePermissionsUI() {
+      const allowed = canControlOracle();
+      const hostCtrls = document.getElementById('oracle-host-controls');
+      const guestLock = document.getElementById('oracle-guest-lock');
+      const extLink = document.getElementById('vrzzn-external-link');
+      const bestiaryWork = document.getElementById('bestiary-host-workspace');
+      const bestiaryNotice = document.getElementById('bestiary-guest-notice');
+
+      if (allowed) {
+        hostCtrls.classList.remove('hidden');
+        guestLock.classList.add('hidden');
+        extLink.classList.remove('hidden');
+        bestiaryWork.classList.remove('hidden');
+        bestiaryNotice.classList.add('hidden');
+      } else {
+        hostCtrls.classList.add('hidden');
+        guestLock.classList.remove('hidden');
+        extLink.classList.add('hidden');
+        bestiaryWork.classList.add('hidden');
+        bestiaryNotice.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.world-ctrl, #btn-advance-turn').forEach(el => {
+        el.disabled = !allowed;
+        if (!allowed) el.classList.add('opacity-60', 'cursor-not-allowed');
+        else el.classList.remove('opacity-60', 'cursor-not-allowed');
+      });
+    }
+
+    function consultVrzznYesNo(odds) {
+      if (!canControlOracle()) return;
+      playSound('oracle');
+      const questionInput = document.getElementById('oracle-question');
+      const question = questionInput.value.trim();
+
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      let total = d1 + d2;
+      if (odds === 'Provável') total += 2;
+      if (odds === 'Improvável') total -= 2;
+
+      let answer = '';
+      if (total <= 3) answer = 'Não, e... (pior do que o esperado)';
+      else if (total <= 5) answer = 'Não.';
+      else if (total === 6) answer = 'Não, mas... (há uma brecha ou pista)';
+      else if (total === 7) answer = 'Sim, mas... (com um custo ou complicação)';
+      else if (total <= 10) answer = 'Sim.';
+      else answer = 'Sim, e... (além das expectativas!)';
+
+      const spark = `${VRZZN_VERBS[Math.floor(Math.random() * VRZZN_VERBS.length)]} ${VRZZN_NOUNS[Math.floor(Math.random() * VRZZN_NOUNS.length)]}`;
+      const isDouble = d1 === d2;
+
+      const htmlResult = `
+        <div class="text-[10px] font-bold uppercase tracking-wider text-accent-dark mb-0.5">🔮 Oráculo VrzzN (${odds}):</div>
+        ${question ? `<div class="text-xs zine-muted italic mb-1">"${escapeHTML(question)}"</div>` : ''}
+        <div class="text-sm font-black">${answer}</div>
+        <div class="text-[11px] text-accent-dark font-semibold mt-1">✦ Símbolo VrzzN: <em>${spark}</em>${isDouble ? ' • ⚡ Duplo! Evento inesperado!' : ''}</div>
+      `;
+
+      document.getElementById('oracle-last-result').innerHTML = htmlResult;
+      questionInput.value = '';
+      postEventToChat('oracle', htmlResult);
+    }
+
+    function consultVrzznInspiration(mode) {
+      if (!canControlOracle()) return;
+      playSound('oracle');
+      const questionInput = document.getElementById('oracle-question');
+      const question = questionInput.value.trim();
+
+      const verb = VRZZN_VERBS[Math.floor(Math.random() * VRZZN_VERBS.length)];
+      const noun = VRZZN_NOUNS[Math.floor(Math.random() * VRZZN_NOUNS.length)];
+      const twist = VRZZN_TWISTS[Math.floor(Math.random() * VRZZN_TWISTS.length)];
+
+      const htmlResult = mode === 'scene'
+        ? `
+          <div class="text-[10px] font-bold uppercase tracking-wider text-accent-dark mb-0.5">🔮 Visão do Oráculo VrzzN:</div>
+          ${question ? `<div class="text-xs zine-muted italic mb-1">"${escapeHTML(question)}"</div>` : ''}
+          <div class="text-sm font-black">✦ ${verb} ${noun}</div>
+          <div class="text-[11px] zine-muted mt-0.5">Interpretem como esse presságio molda a cena atual.</div>
+        `
+        : `
+          <div class="text-[10px] font-bold uppercase tracking-wider text-accent-dark mb-0.5">⚡ Reviravolta VrzzN:</div>
+          ${question ? `<div class="text-xs zine-muted italic mb-1">"${escapeHTML(question)}"</div>` : ''}
+          <div class="text-xs font-bold">${twist}</div>
+          <div class="text-[11px] text-accent-dark font-semibold mt-0.5">✦ Essência: <em>${verb} ${noun}</em></div>
+        `;
+
+      document.getElementById('oracle-last-result').innerHTML = htmlResult;
+      questionInput.value = '';
+      postEventToChat('oracle', htmlResult);
+    }
+
+    /* -----------------------------------------------------------------------
+       8. MEDIDOR DE DIFICULDADE, ROLADOR DE DADOS & TABELAS MAUSRITTER
+    ----------------------------------------------------------------------- */
+    const DIFFICULTY_META = {
+      easy:    { badge: 'Vantagem (2d20 menor)', modText: 'Alvo +0 (Menor d20)', desc: 'Bem preparado/equipado: role 2d20 e fique com o MENOR resultado.' },
+      normal:  { badge: 'Normal (1d20)',        modText: 'Alvo +0 (1d20)',      desc: 'Risco padrão: role 1d20. Sucesso se for menor ou igual ao atributo.' },
+      hard:    { badge: 'Difícil (2d20 maior)', modText: 'Alvo +0 (Maior d20)', desc: 'Posição ruim ou Pesado: role 2d20 e fique com o MAIOR resultado.' },
+      extreme: { badge: 'Extremo (2d20 + -2)',  modText: 'Alvo -2 (Maior d20)', desc: 'Tarefa quase impossível: aplica -2 no atributo alvo e pega o MAIOR de 2d20.' }
+    };
+
+    function setDifficultyLevel(lvl) {
+      playSound('scribble');
+      difficultyLevel = lvl;
+      ['easy', 'normal', 'hard', 'extreme'].forEach(k => {
+        const btn = document.getElementById(`diff-btn-${k}`);
+        if (!btn) return;
+        if (k === lvl) {
+          btn.classList.add('accent-strong');
+          btn.classList.remove('zine-sub');
+        } else {
+          btn.classList.remove('accent-strong');
+          btn.classList.add('zine-sub');
+        }
+      });
+      const meta = DIFFICULTY_META[lvl];
+      document.getElementById('difficulty-badge').textContent = meta.badge;
+      document.getElementById('diff-modifier-label').textContent = meta.modText;
+      document.getElementById('diff-desc-text').innerHTML = meta.desc;
+
+      const d20Btn = document.getElementById('poly-d20-btn');
+      if (d20Btn) d20Btn.textContent = lvl === 'normal' ? '1d20' : '2d20';
+    }
+
+    function updateQuickStatButtons() {
+      const strEl = document.getElementById('quick-stat-str');
+      const dexEl = document.getElementById('quick-stat-dex');
+      const wilEl = document.getElementById('quick-stat-wil');
+      if (strEl) strEl.textContent = document.getElementById('str-cur').value || '10';
+      if (dexEl) dexEl.textContent = document.getElementById('dex-cur').value || '11';
+      if (wilEl) wilEl.textContent = document.getElementById('wil-cur').value || '9';
+    }
+
+    function getTotalInventorySpaces() {
+      let total = 0;
+      for (let i = 0; i < 10; i++) {
+        if (inventorySlots[i]) total += Number(inventorySlots[i].size || 1);
+      }
+      return total;
+    }
+
+    function rollStatTest(statLabel, inputId) {
+      playSound('dice');
+      const baseAttr = parseInt(document.getElementById(inputId).value || '10', 10);
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      const isEncumbered = getTotalInventorySpaces() > 10;
+
+      const r1 = Math.floor(Math.random() * 20) + 1;
+      const r2 = Math.floor(Math.random() * 20) + 1;
+      let finalRoll = r1;
+      let effectiveTarget = baseAttr;
+      let diffNote = 'Normal';
+
+      if (difficultyLevel === 'easy') {
+        finalRoll = Math.min(r1, r2);
+        diffNote = `Vantagem [${r1}, ${r2}]`;
+      } else if (difficultyLevel === 'hard') {
+        finalRoll = Math.max(r1, r2);
+        diffNote = `Difícil / Desvantagem [${r1}, ${r2}]`;
+      } else if (difficultyLevel === 'extreme') {
+        finalRoll = Math.max(r1, r2);
+        effectiveTarget = Math.max(1, baseAttr - 2);
+        diffNote = `Extremo [${r1}, ${r2}] • Alvo ${baseAttr}-2=${effectiveTarget}`;
+      } else if (isEncumbered) {
+        finalRoll = Math.max(r1, r2);
+        diffNote = `Pesado >10 esp. • Desvantagem [${r1}, ${r2}]`;
+      }
+
+      const success = finalRoll <= effectiveTarget;
+      const outcomeBadge = success
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-bold">SUCESSO!</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 font-bold">FALHA!</span>`;
+
+      const msg = `🎯 <strong>${escapeHTML(charName)}</strong> testou <strong>${statLabel} (${effectiveTarget})</strong> — <em>${diffNote}</em>: rolou <span class="font-mono-dice text-sm font-black">${finalRoll}</span> → ${outcomeBadge}`;
+      postEventToChat('roll', msg);
+    }
+
+    function rollDie(sides) {
+      playSound('dice');
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+
+      if (sides === 20 && difficultyLevel !== 'normal') {
+        const r1 = Math.floor(Math.random() * 20) + 1;
+        const r2 = Math.floor(Math.random() * 20) + 1;
+
+        if (difficultyLevel === 'easy') {
+          const finalRoll = Math.min(r1, r2);
+          postEventToChat('roll', `🍀 <strong>${escapeHTML(charName)}</strong> rolou <strong>d20 (Vantagem)</strong>: 2d20 [${r1}, ${r2}] → <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-soft border zine-border">${finalRoll}</span>`);
+          return;
+        }
+        if (difficultyLevel === 'hard') {
+          const finalRoll = Math.max(r1, r2);
+          postEventToChat('roll', `⚠️ <strong>${escapeHTML(charName)}</strong> rolou <strong>d20 (Difícil)</strong>: 2d20 [${r1}, ${r2}] → <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-soft border zine-border">${finalRoll}</span>`);
+          return;
+        }
+        if (difficultyLevel === 'extreme') {
+          const finalRoll = Math.max(r1, r2);
+          postEventToChat('roll', `💀 <strong>${escapeHTML(charName)}</strong> rolou <strong>d20 (Extremo • -2 no alvo)</strong>: 2d20 [${r1}, ${r2}] → <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-soft border zine-border">${finalRoll}</span>`);
+          return;
+        }
+      }
+
+      const res = Math.floor(Math.random() * sides) + 1;
+      postEventToChat('roll', `🎲 <strong>${escapeHTML(charName)}</strong> rolou <strong>1d${sides}</strong>: <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-soft border zine-border">${res}</span>`);
+    }
+
+    function rollD66() {
+      playSound('dice');
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      postEventToChat('roll', `🎲 <strong>${escapeHTML(charName)}</strong> rolou <strong>d66</strong>: <span class="font-mono-dice text-sm font-black px-1.5 py-0.5 rounded accent-soft border zine-border">${d1}${d2}</span>`);
+    }
+
+    function rollMausritterTable(table) {
+      playSound('dice');
+      const charName = document.getElementById('char-name').value.trim() || 'Rato';
+      if (table === 'encounter') {
+        const r = Math.floor(Math.random() * 6) + 1;
+        let text = 'Caminho livre, sem encontros.';
+        if (r === 1) text = '<strong>1 — ENCONTRO ALEATÓRIO!</strong> Uma criatura ou patrulha surge na cena.';
+        else if (r === 2) text = '<strong>2 — PRESSÁGIO!</strong> Pegadas, cheiro ou sons revelam uma criatura próxima.';
+        postEventToChat('roll', `🐾 <strong>Teste de Encontro (1d6 = ${r}):</strong> ${text}`);
+      } else if (table === 'reaction') {
+        const r = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+        let reac = 'Incerta — O que poderia conquistá-la?';
+        if (r === 2) reac = 'Hostil — Como os ratos a irritaram?';
+        else if (r <= 5) reac = 'Inamistosa — Como ela pode ser acalmada?';
+        else if (r >= 9 && r <= 11) reac = 'Falante — O que ela poderia negociar?';
+        else if (r === 12) reac = 'Útil — Como ela pode ajudar os ratos?';
+        postEventToChat('roll', `🤝 <strong>Reação da Criatura (2d6 = ${r}):</strong> ${reac}`);
+      } else if (table === 'treasure') {
+        const r = Math.floor(Math.random() * 20) + 1;
+        const g = (Math.floor(Math.random() * 6) + 1) * 10;
+        let loot = `Bolsa contendo <strong>${g} grãos</strong>.`;
+        if (r === 1) loot = '<strong>Espada Mágica!</strong> (Pág. 39)';
+        else if (r === 2) loot = '<strong>Tabuleta de Feitiço Aleatório!</strong> (Pág. 13)';
+        else if (r === 3) loot = '<strong>Bugiganga Estranha</strong> (ex: Conchas falantes ou Lanterna fantasma).';
+        else if (r <= 5) loot = '<strong>Tesouro Valioso</strong> (Anel de ouro 500g ou Roda de queijo nobre 100g).';
+        else if (r <= 10) loot = '<strong>Suprimentos Úteis</strong> (Rações, Tochas ou Ferramenta).';
+        postEventToChat('roll', `🧀 <strong>Tesouro Encontrado (1d20 = ${r}):</strong> ${loot}`);
+      } else if (table === 'luck') {
+        const r = Math.floor(Math.random() * 6) + 1;
+        const ok = r <= 3;
+        postEventToChat('roll', `🍀 <strong>${escapeHTML(charName)}</strong> testou <strong>Sorte (3-em-6)</strong>: rolou <strong>${r}</strong> → ${ok ? '<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-bold">A SORTE SORRI!</span>' : '<span class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 font-bold">AZAR!</span>'}`);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       9. MONITOR DE TEMPO, TURNOS & CLIMA
+    ----------------------------------------------------------------------- */
+    const WEATHER_TABLE = {
+      Primavera: { 2: "Tempestade ⚠️", 5: "Chuviscando", 8: "Nublado", 11: "Brilhante e ensolarado", 12: "Claro e quente" },
+      Verão:     { 2: "Trovoada ⚠️", 5: "Muito quente ⚠️", 8: "Claro, quente", 11: "Solzinho gostoso", 12: "Lindamente quente" },
+      Outono:    { 2: "Ventos fortes ⚠️", 5: "Chuva forte ⚠️", 8: "Frio", 11: "Nublado irregular", 12: "Claro e seco" },
+      Inverno:   { 2: "Tempestade de neve ⚠️", 5: "Granizo ⚠️", 8: "Congelante ⚠️", 11: "Nublado", 12: "Claro e seco" }
+    };
+
+    function renderWorldState() {
+      for (let t = 1; t <= 6; t++) {
+        const el = document.getElementById(`turn-box-${t}`);
+        if (!el) continue;
+        if (t <= worldState.turn) {
+          el.classList.add('accent-strong');
+          el.classList.remove('zine-sub');
+        } else {
+          el.classList.remove('accent-strong');
+          el.classList.add('zine-sub');
+        }
+      }
+      document.getElementById('world-watch').value = worldState.watch;
+      document.getElementById('world-season').value = worldState.season;
+      document.getElementById('world-weather').textContent = worldState.weather;
+    }
+
+    function setTurn(t) {
+      if (!canControlOracle()) return;
+      playSound('scribble');
+      worldState.turn = t;
+      renderWorldState();
+      syncWorldState(true);
+    }
+
+    function advanceTurn() {
+      if (!canControlOracle()) return;
+      playSound('scribble');
+      worldState.turn = worldState.turn >= 6 ? 1 : worldState.turn + 1;
+      renderWorldState();
+      syncWorldState(true);
+      if (worldState.turn === 3) showToast('Turno 3: Hora de testar Encontro Aleatório (1d6)!');
+      else if (worldState.turn === 6) showToast('Turno 6: Teste Encontro e marque 1 uso de Tocha/Lanterna!');
+    }
+
+    function rollWeather() {
+      if (!canControlOracle()) return;
+      playSound('dice');
+      const season = document.getElementById('world-season').value;
+      const r = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+      const table = WEATHER_TABLE[season];
+      let w = table[12];
+      if (r === 2) w = table[2];
+      else if (r <= 5) w = table[5];
+      else if (r <= 8) w = table[8];
+      else if (r <= 11) w = table[11];
+
+      worldState.season = season;
+      worldState.weather = w;
+      renderWorldState();
+      syncWorldState(false);
+      postEventToChat('system', `🌤️ <strong>Clima (${season} • 2d6=${r}):</strong> ${w}`);
+    }
+
+    function syncWorldState(announceTurn = false) {
+      if (!canControlOracle()) return;
+      worldState.watch = document.getElementById('world-watch').value;
+      worldState.season = document.getElementById('world-season').value;
+      broadcastPacket({ type: 'world_sync', worldState });
+      if (announceTurn) {
+        postEventToChat('system', `⏳ <strong>Monitor da Mesa:</strong> Turno ${worldState.turn}/6 • Vigília da ${worldState.watch}.`);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       10. CONEXÃO MULTIPLAYER P2P (PEERJS / WEBRTC + SINCRONIZAÇÃO DE COMBATE)
+    ----------------------------------------------------------------------- */
+    let peer = null;
+    let isHost = false;
+    let hostConn = null;
+    let guestConns = [];
+    let connectedPlayers = {};
+
+    function generateShortRoomCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `RATO-${num}`;
+    }
+
+    function createRoom() {
+      if (typeof Peer === 'undefined') {
+        showToast('Biblioteca PeerJS indisponível offline.');
+        return;
+      }
+      const code = generateShortRoomCode();
+      showToast('Criando mesa P2P como Anfitrião (Oráculo & Bestiário)...');
+
+      peer = new Peer(code, { debug: 1 });
+
+      peer.on('open', (id) => {
+        isHost = true;
+        connectedPlayers[id] = { ...getLocalPlayerInfo(), isHost: true };
+        setConnectedUI(id, true);
+        updateRolePermissionsUI();
+        renderConnectedPlayers();
+        renderArena();
+        postEventToChat('system', `🏰 Mesa <strong>${id}</strong> criada! Você é o <strong>Anfitrião (Oráculo & Bestiário)</strong>. Compartilhe o código com até 5 amigos.`);
+      });
+
+      peer.on('connection', (conn) => {
+        if (guestConns.length >= 5) {
+          conn.on('open', () => {
+            conn.send({ type: 'full', msg: 'A mesa já atingiu o limite de 6 jogadores.' });
+            setTimeout(() => conn.close(), 500);
+          });
+          return;
+        }
+
+        guestConns.push(conn);
+
+        conn.on('open', () => {
+          conn.send({
+            type: 'welcome_state',
+            worldState,
+            activeEnemies,
+            players: connectedPlayers
+          });
+        });
+
+        conn.on('data', (data) => {
+          handleIncomingPacket(data, conn.peer);
+          guestConns.forEach(c => {
+            if (c.peer !== conn.peer && c.open) c.send(data);
+          });
+        });
+
+        conn.on('close', () => {
+          const leftPlayer = connectedPlayers[conn.peer];
+          guestConns = guestConns.filter(c => c.peer !== conn.peer);
+          delete connectedPlayers[conn.peer];
+          renderConnectedPlayers();
+          renderArena();
+          broadcastPacket({ type: 'players_sync', players: connectedPlayers });
+          if (leftPlayer) {
+            appendChatBubble('system', 'Mesa', 'sage', `🚪 <strong>${escapeHTML(leftPlayer.name)}</strong> saiu da mesa.`);
+          }
+        });
+      });
+
+      peer.on('error', (err) => {
+        showToast(`Erro na conexão: ${err.type}`);
+      });
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+      if (!code) {
+        showToast('Digite o código da sala (ex: RATO-1234).');
+        return;
+      }
+      if (typeof Peer === 'undefined') {
+        showToast('Biblioteca PeerJS indisponível.');
+        return;
+      }
+
+      showToast(`Conectando à sala ${code}...`);
+      peer = new Peer({ debug: 1 });
+
+      peer.on('open', (myId) => {
+        isHost = false;
+        hostConn = peer.connect(code, { reliable: true });
+
+        hostConn.on('open', () => {
+          setConnectedUI(code, false);
+          updateRolePermissionsUI();
+          const me = { ...getLocalPlayerInfo(), isHost: false };
+          connectedPlayers[myId] = me;
+          hostConn.send({ type: 'player_join', peerId: myId, info: me });
+          appendChatBubble('system', 'Mesa', currentTheme, `🎉 Você entrou na sala <strong>${code}</strong> como Jogador!`);
+        });
+
+        hostConn.on('data', (data) => {
+          if (data.type === 'full') {
+            showToast(data.msg);
+            leaveRoom();
+            return;
+          }
+          handleIncomingPacket(data, code);
+        });
+
+        hostConn.on('close', () => {
+          showToast('Conexão com o Anfitrião da mesa encerrada.');
+          leaveRoom();
+        });
+      });
+
+      peer.on('error', (err) => {
+        showToast(`Não foi possível entrar: ${err.type}`);
+      });
+    }
+
+    function leaveRoom() {
+      if (peer) {
+        peer.destroy();
+        peer = null;
+      }
+      isHost = false;
+      hostConn = null;
+      guestConns = [];
+      connectedPlayers = {};
+      document.getElementById('mp-disconnected-controls').classList.remove('hidden');
+      document.getElementById('mp-connected-controls').classList.add('hidden');
+      document.getElementById('mp-connected-controls').classList.remove('flex');
+      updateRolePermissionsUI();
+      renderConnectedPlayers();
+      renderArena();
+    }
+
+    function setConnectedUI(code, hostRole) {
+      document.getElementById('mp-disconnected-controls').classList.add('hidden');
+      const connBox = document.getElementById('mp-connected-controls');
+      connBox.classList.remove('hidden');
+      connBox.classList.add('flex');
+      document.getElementById('room-code-display').textContent = code;
+      document.getElementById('role-badge').textContent = hostRole ? '👑 Oráculo/MJ' : '🐭 Jogador';
+    }
+
+    function copyRoomCode() {
+      const code = document.getElementById('room-code-display').textContent;
+      const temp = document.createElement('input');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Código ${code} copiado!`);
+    }
+
+    function getLocalPlayerInfo() {
+      return {
+        name: document.getElementById('player-name-input').value.trim() || 'Jogador',
+        theme: currentTheme,
+        charName: document.getElementById('char-name').value.trim() || 'Rato',
+        hpCur: parseInt(document.getElementById('hp-cur').value || '0', 10),
+        hpMax: parseInt(document.getElementById('hp-max').value || '1', 10),
+        strCur: parseInt(document.getElementById('str-cur').value || '0', 10),
+        armour: getLocalEquippedArmour(),
+        isHost
+      };
+    }
+
+    function broadcastPresence() {
+      if (!peer || !peer.id) return;
+      const info = getLocalPlayerInfo();
+      connectedPlayers[peer.id] = info;
+      renderConnectedPlayers();
+      if (isHost) renderArena();
+      broadcastPacket({ type: 'player_update', peerId: peer.id, info });
+    }
+
+    function broadcastPacket(packet) {
+      if (!peer) return;
+      if (isHost) {
+        guestConns.forEach(c => {
+          if (c.open) c.send(packet);
+        });
+      } else if (hostConn && hostConn.open) {
+        hostConn.send(packet);
+      }
+    }
+
+    function handleIncomingPacket(data, senderId) {
+      if (data.type === 'welcome_state') {
+        worldState = data.worldState;
+        activeEnemies = Array.isArray(data.activeEnemies) ? data.activeEnemies : [];
+        const usedThemes = new Set(Object.values(data.players || {}).map(p => p.theme));
+        if (usedThemes.has(currentTheme)) {
+          const availableTheme = Object.keys(THEMES).find(t => !usedThemes.has(t));
+          if (availableTheme) {
+            setTheme(availableTheme);
+            showToast(`Sua cor já estava em uso! Atribuída automaticamente: ${THEMES[availableTheme].label}.`);
+          }
+        }
+        connectedPlayers = { ...data.players, [peer.id]: getLocalPlayerInfo() };
+        renderWorldState();
+        renderArena();
+        renderConnectedPlayers();
+        broadcastPresence();
+      } else if (data.type === 'player_join') {
+        connectedPlayers[data.peerId] = data.info;
+        renderConnectedPlayers();
+        if (isHost) {
+          renderArena();
+          broadcastPacket({ type: 'players_sync', players: connectedPlayers });
+        }
+        appendChatBubble('system', data.info.name, data.info.theme, `🐭 <strong>${escapeHTML(data.info.name)}</strong> (${escapeHTML(data.info.charName)}) entrou na mesa!`);
+      } else if (data.type === 'player_update') {
+        connectedPlayers[data.peerId] = data.info;
+        renderConnectedPlayers();
+        if (isHost) renderArena();
+      } else if (data.type === 'players_sync') {
+        connectedPlayers = data.players;
+        renderConnectedPlayers();
+        if (isHost) renderArena();
+      } else if (data.type === 'arena_sync') {
+        if (!isHost) {
+          activeEnemies = Array.isArray(data.activeEnemies) ? data.activeEnemies : [];
+          renderArena();
+        }
+      } else if (data.type === 'apply_damage_to_player') {
+        if (peer && peer.id === data.targetPeerId) {
+          playSound('sword');
+          applyIncomingDamageToLocalMouse(data);
+        }
+      } else if (data.type === 'player_attack_enemy') {
+        if (isHost) {
+          playSound('sword');
+          processDamageOnEnemy(
+            data.enemyUid,
+            data.rawDmg,
+            data.attackerCharName,
+            data.weaponName,
+            data.modeLabel,
+            data.dieStr
+          );
+        }
+      } else if (data.type === 'chat_event') {
+        playSound(data.kind === 'oracle' ? 'oracle' : 'chat');
+        appendChatBubble(data.kind, data.senderName, data.senderTheme, data.html);
+        const chatCol = document.getElementById('col-chat');
+        if (chatCol.classList.contains('hidden')) {
+          document.getElementById('mobile-unread-dot').classList.remove('hidden');
+        }
+      } else if (data.type === 'world_sync') {
+        worldState = data.worldState;
+        renderWorldState();
+      }
+    }
+
+    function renderConnectedPlayers() {
+      const container = document.getElementById('connected-peers-list');
+      const entries = Object.entries(connectedPlayers);
+
+      if (entries.length === 0) {
+        const localName = document.getElementById('player-name-input').value.trim() || 'Você (Solo)';
+        container.innerHTML = `
+          <span class="font-bold zine-muted">Ratos na Mesa (1/6):</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border zine-border font-bold accent-soft">
+            <span class="w-2.5 h-2.5 rounded-full accent-strong"></span>
+            <span id="local-badge-name">${escapeHTML(localName)}</span>
+          </span>
+        `;
+        return;
+      }
+
+      let html = `<span class="font-bold zine-muted">Ratos na Mesa (${entries.length}/6):</span>`;
+      entries.forEach(([id, info]) => {
+        const t = THEMES[info.theme] || THEMES.rose;
+        const bg = isDarkMode ? t.bgDark : t.bgLight;
+        const isMe = peer && id === peer.id;
+        html += `
+          <span style="background-color:${bg}; border-color:${t.border}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-2 font-bold">
+            <span style="background-color:${t.dot || t.hex}" class="w-2.5 h-2.5 rounded-full"></span>
+            <span>${info.isHost ? '👑 ' : ''}${escapeHTML(info.name)}${isMe ? ' (Você)' : ''} • PR ${info.hpCur ?? '?'}/${info.hpMax ?? '?'}</span>
+          </span>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    /* -----------------------------------------------------------------------
+       11. CHAT GERAL DA MESA (LOCAL + SINCRONIZADO)
+    ----------------------------------------------------------------------- */
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      playSound('chat');
+      const charName = document.getElementById('char-name').value.trim();
+      const prefix = charName ? `<span class="text-[10px] font-bold zine-muted">[${escapeHTML(charName)}]</span> ` : '';
+      postEventToChat('chat', `${prefix}${escapeHTML(text)}`);
+    }
+
+    function postEventToChat(kind, htmlContent) {
+      const senderName = document.getElementById('player-name-input').value.trim() || 'Rato Aventureiro';
+      appendChatBubble(kind, senderName, currentTheme, htmlContent);
+      broadcastPacket({
+        type: 'chat_event',
+        kind,
+        senderName,
+        senderTheme: currentTheme,
+        html: htmlContent
+      });
+    }
+
+    function appendChatBubble(kind, senderName, themeKey, htmlContent) {
+      const list = document.getElementById('chat-messages');
+      const t = THEMES[themeKey] || THEMES.rose;
+      const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const div = document.createElement('div');
+      div.className = 'msg-anim p-2 rounded-lg border-2 text-xs leading-snug';
+      div.style.backgroundColor = kind === 'oracle' ? 'var(--bg-accent-soft)' : 'var(--bg-sub)';
+      div.style.borderColor = t.border;
+
+      div.innerHTML = `
+        <div class="flex items-center justify-between gap-1 mb-0.5">
+          <span class="font-bold flex items-center gap-1.5">
+            <span style="background-color:${t.dot || t.hex}" class="w-2.5 h-2.5 rounded-full inline-block"></span>
+            ${escapeHTML(senderName)}
+          </span>
+          <span class="font-mono-dice text-[9px] zine-muted">${time}</span>
+        </div>
+        <div class="break-words">${htmlContent}</div>
+      `;
+
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function clearChatLog() {
+      document.getElementById('chat-messages').innerHTML = `<div class="p-2 rounded-lg accent-soft border zine-border/30 text-center zine-muted">Histórico limpo.</div>`;
+    }
+
+    /* -----------------------------------------------------------------------
+       12. PERSISTÊNCIA LOCAL, EXPORTAR/IMPORTAR JSON & UTILITÁRIOS
+    ----------------------------------------------------------------------- */
+    function saveState() {
+      const state = {
+        playerName: document.getElementById('player-name-input').value,
+        theme: currentTheme,
+        darkMode: isDarkMode,
+        charName: document.getElementById('char-name').value,
+        charBg: document.getElementById('char-bg').value,
+        charSign: document.getElementById('char-sign').value,
+        charCoat: document.getElementById('char-coat').value,
+        charLook: document.getElementById('char-look').value,
+        strMax: document.getElementById('str-max').value,
+        strCur: document.getElementById('str-cur').value,
+        dexMax: document.getElementById('dex-max').value,
+        dexCur: document.getElementById('dex-cur').value,
+        wilMax: document.getElementById('wil-max').value,
+        wilCur: document.getElementById('wil-cur').value,
+        hpMax: document.getElementById('hp-max').value,
+        hpCur: document.getElementById('hp-cur').value,
+        pips: document.getElementById('char-pips').value,
+        lvl: document.getElementById('char-lvl').value,
+        xp: document.getElementById('char-xp').value,
+        inventory: inventorySlots,
+        activeEnemies,
+        customTemplates
+      };
+      try {
+        localStorage.setItem('mausritter_unified_v3', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState(customObj = null) {
+      try {
+        const raw = customObj ? JSON.stringify(customObj) : localStorage.getItem('mausritter_unified_v3');
+        if (!raw) return;
+        const s = JSON.parse(raw);
+
+        if (s.darkMode !== undefined) {
+          isDarkMode = Boolean(s.darkMode);
+          applyDarkModeUI();
+        }
+        if (s.playerName !== undefined) document.getElementById('player-name-input').value = s.playerName;
+        if (s.theme) setTheme(s.theme);
+        if (s.charName !== undefined) document.getElementById('char-name').value = s.charName;
+        if (s.charBg !== undefined) document.getElementById('char-bg').value = s.charBg;
+        if (s.charSign !== undefined) document.getElementById('char-sign').value = s.charSign;
+        if (s.charCoat !== undefined) document.getElementById('char-coat').value = s.charCoat;
+        if (s.charLook !== undefined) document.getElementById('char-look').value = s.charLook;
+
+        if (s.strMax !== undefined) document.getElementById('str-max').value = s.strMax;
+        if (s.strCur !== undefined) document.getElementById('str-cur').value = s.strCur;
+        if (s.dexMax !== undefined) document.getElementById('dex-max').value = s.dexMax;
+        if (s.dexCur !== undefined) document.getElementById('dex-cur').value = s.dexCur;
+        if (s.wilMax !== undefined) document.getElementById('wil-max').value = s.wilMax;
+        if (s.wilCur !== undefined) document.getElementById('wil-cur').value = s.wilCur;
+
+        if (s.hpMax !== undefined) document.getElementById('hp-max').value = s.hpMax;
+        if (s.hpCur !== undefined) document.getElementById('hp-cur').value = s.hpCur;
+        if (s.pips !== undefined) document.getElementById('char-pips').value = s.pips;
+        if (s.lvl !== undefined) document.getElementById('char-lvl').value = s.lvl;
+        if (s.xp !== undefined) document.getElementById('char-xp').value = s.xp;
+
+        if (Array.isArray(s.inventory)) inventorySlots = s.inventory;
+        if (Array.isArray(s.activeEnemies)) activeEnemies = s.activeEnemies;
+        if (Array.isArray(s.customTemplates)) customTemplates = s.customTemplates;
+      } catch (e) {}
+    }
+
+    function exportCharacterJSON() {
+      saveState();
+      const raw = localStorage.getItem('mausritter_unified_v3') || '{}';
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const charName = (document.getElementById('char-name').value || 'rato').toLowerCase().replace(/\s+/g, '_');
+      a.href = url;
+      a.download = `mausritter_${charName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Ficha exportada em JSON!');
+    }
+
+    function importCharacterJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          loadState(parsed);
+          renderInventory();
+          renderBestiary();
+          renderArena();
+          updateQuickStatButtons();
+          checkPipsWarning();
+          saveState();
+          broadcastPresence();
+          showToast('Ficha carregada com sucesso!');
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchMobileTab(tab) {
+      const cols = {
+        sheet: document.getElementById('col-sheet'),
+        oracle: document.getElementById('col-oracle'),
+        chat: document.getElementById('col-chat')
+      };
+      const btns = {
+        sheet: document.getElementById('tab-btn-sheet'),
+        oracle: document.getElementById('tab-btn-oracle'),
+        chat: document.getElementById('tab-btn-chat')
+      };
+
+      Object.keys(cols).forEach(k => {
+        if (k === tab) {
+          cols[k].classList.remove('hidden');
+          cols[k].classList.add('flex');
+          btns[k].classList.add('accent-soft', 'text-accent-dark');
+        } else {
+          cols[k].classList.add('hidden');
+          cols[k].classList.remove('flex');
+          btns[k].classList.remove('accent-soft', 'text-accent-dark');
+        }
+      });
+
+      if (tab === 'chat') {
+        document.getElementById('mobile-unread-dot').classList.add('hidden');
+      }
+    }
+
+    function toggleModal(id, forceState = null) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (forceState === true) el.classList.remove('hidden');
+      else if (forceState === false) el.classList.add('hidden');
+      else el.classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = 'msg-anim px-3 py-2 rounded-lg bg-[#2b2320] text-white text-xs font-bold shadow-lg border border-white/20';
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.onload = function () {
+      loadState();
+      applyDarkModeUI();
+      setTheme(currentTheme);
+      setDifficultyLevel('normal');
+      renderInventory();
+      renderBestiary();
+      renderArena();
+      updateQuickStatButtons();
+      renderWorldState();
+      updateRolePermissionsUI();
+      checkPipsWarning();
+      updatePlayerBadge();
+    };
+  </script>
+</body>
+</html>
